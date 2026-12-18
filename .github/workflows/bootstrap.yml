@@ -1,0 +1,40 @@
+name: Bootstrap ava 3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Put the ava 3 application in place
+        run: |
+          set -euo pipefail
+          git config user.name "pxn-senpai"
+          git config user.email "pxn-senpai@users.noreply.github.com"
+
+          # Rebuild the compressed TeamSpeak 6 patch from its parts and check it.
+          cat .bootstrap/p0 .bootstrap/p1 .bootstrap/p2 .bootstrap/p3 .bootstrap/p4 .bootstrap/p5 > /tmp/ava3.b64
+          echo "b4c45dc2a5bd76f433a454fb6e555b8064666fcc8a527d4d848fe828e27f24ff  /tmp/ava3.b64" | sha256sum -c -
+          base64 -d /tmp/ava3.b64 | gunzip > /tmp/ava3.patch
+
+          # Read the source of the ava project (no push to it) and apply the TeamSpeak 6 changes.
+          git clone --depth 1 https://github.com/pxn-senpai/hamseda.git /tmp/ava
+          rm -rf /tmp/ava/.git
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/ava/. .
+          git apply --whitespace=nowarn /tmp/ava3.patch
+
+          # The bootstrap files are not part of the program.
+          rm -rf .bootstrap
+
+          git add -A
+          git commit -m "Import the ava 3 app with TeamSpeak 6 support"
+          git push origin HEAD:main
