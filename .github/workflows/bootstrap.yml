@@ -28,12 +28,14 @@ jobs:
           # Read the source of the ava project (no push to it) and apply the TeamSpeak 6 changes.
           git clone --depth 1 https://github.com/pxn-senpai/hamseda.git /tmp/ava
           rm -rf /tmp/ava/.git
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a /tmp/ava/. .
+          # Keep .github of this repository as it is; replace all other files.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          for entry in /tmp/ava/* /tmp/ava/.[!.]*; do
+            name="$(basename "$entry")"
+            if [ "$name" = ".git" ] || [ "$name" = ".github" ]; then continue; fi
+            cp -a "$entry" .
+          done
           git apply --whitespace=nowarn /tmp/ava3.patch
-
-          # The bootstrap files are not part of the program.
-          rm -rf .bootstrap
 
           git add -A
           git commit -m "Import the ava 3 app with TeamSpeak 6 support"
