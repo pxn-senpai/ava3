@@ -1,0 +1,214 @@
+/* Button motion, chosen by where a button is and what it does.
+   Everything is inside prefers-reduced-motion: no-preference, so people who turn motion off see none. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Ordinary buttons (dialogs, forms, server cards): soft lift on hover, dip on press ---- */
+  .btn,
+  .srv-btn,
+  .srv-add-btn {
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, filter 160ms ease;
+  }
+  .btn:hover:not(:disabled),
+  .srv-btn:hover:not(:disabled),
+  .srv-add-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.18);
+  }
+  .btn:active:not(:disabled),
+  .srv-btn:active:not(:disabled),
+  .srv-add-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.96);
+    transition-duration: 70ms;
+  }
+
+  /* ---- Primary actions (send, save, confirm, connect): a ripple from the press ---- */
+  .btn.primary,
+  .srv-btn.primary,
+  .icon-btn.send {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn.primary:hover:not(:disabled),
+  .srv-btn.primary:hover:not(:disabled) {
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .btn.primary::after,
+  .srv-btn.primary::after,
+  .icon-btn.send::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.5);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .btn.primary:active::after,
+  .srv-btn.primary:active::after,
+  .icon-btn.send:active::after {
+    animation: ripple 520ms ease-out;
+  }
+
+  /* ---- Join / enter a place: a light sweep on hover ---- */
+  .srv-btn.enter {
+    position: relative;
+    overflow: hidden;
+  }
+  .srv-btn.enter::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 60%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+    pointer-events: none;
+  }
+  .srv-btn.enter:hover:not(:disabled)::before {
+    animation: sweep 650ms ease-in-out;
+  }
+
+  /* ---- Destructive actions (delete, leave, reset): a short shake when pressed ---- */
+  .btn.danger:active:not(:disabled),
+  .btn.armed-danger:active:not(:disabled),
+  .icon-btn.danger:active:not(:disabled),
+  .icon-btn.leave:active:not(:disabled),
+  .menu li.danger:active,
+  .srv-menu button.danger:active {
+    animation: shake 320ms ease-in-out;
+  }
+
+  /* ---- Icon buttons (mute, deafen, toolbar): a small grow on hover, squeeze on press ---- */
+  .icon-btn {
+    transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  .icon-btn:hover:not(:disabled) {
+    transform: scale(1.08);
+  }
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.9);
+    transition-duration: 70ms;
+  }
+
+  /* ---- Option switches (segmented): press dip, and the chosen one glows once ---- */
+  .segmented button {
+    transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  .segmented button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .segmented button.on {
+    animation: glow 600ms ease-out;
+  }
+
+  /* ---- Categories and chips: a small press ---- */
+  .cat:active,
+  .chip:active,
+  .role-chip:active,
+  .ptt-chip:active {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(6); opacity: 0; }
+}
+
+@keyframes sweep {
+  to { left: 120%; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  40% { transform: translateX(3px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  100% { box-shadow: 0 0 0 9px transparent; }
+}
+
+/* Window minimised or hidden: stop looping animations (set by main.tsx). */
+.app-hidden *,
+.app-hidden *::before,
+.app-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+/* Toast: a glass card with an accent dot and a soft slide-in (all languages). */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px 12px 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    color-mix(in srgb, var(--bg-modal) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  /* Always centred: use physical left, so the RTL logical edge does not shift it. */
+  inset-inline-start: auto;
+  left: 50%;
+  right: auto;
+  --toast-x: -50%;
+  transform: translate(var(--toast-x), 0);
+  animation: toast-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.toast::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good, var(--accent));
+  box-shadow: 0 0 10px var(--good, var(--accent));
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(var(--toast-x), 14px) scale(0.96); }
+  to { opacity: 1; transform: translate(var(--toast-x), 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+/* Channel tags: small coloured chips (local labels). */
+.tag-row { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tag-chip {
+  --tag: #60a5fa;
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--tag);
+  background: color-mix(in srgb, var(--tag) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag) 45%, transparent);
+  white-space: nowrap;
+}
+
+/* Role colour picker swatches. */
+.swatch-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 8px 0; }
+.swatch {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer; transition: transform 0.15s ease;
+}
+.swatch:hover { transform: scale(1.12); }
+.swatch.on { box-shadow: 0 0 0 3px var(--bg-modal), 0 0 0 5px currentColor; }

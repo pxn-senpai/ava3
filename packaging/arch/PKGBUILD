@@ -1,0 +1,44 @@
+# Maintainer: pxn-senpai
+# Arch Linux package for ava (Omarchi and other Arch-based systems).
+# It installs the official AppImage from the GitHub release, so the app keeps
+# updating itself the same way as the AppImage does.
+#
+# Build and install:  cd packaging/arch && makepkg -si
+# Update: bump pkgver and sha256sums (run: updpkgsums), then makepkg again.
+
+pkgname=ava
+pkgver=0.2.99
+pkgrel=1
+pkgdesc="ava - voice chat client for TeamSpeak servers"
+arch=('x86_64')
+url="https://github.com/pxn-senpai/hamseda"
+license=('custom')
+# AppImages need FUSE 2 to start. ALSA is used for sound.
+depends=('fuse2' 'alsa-lib')
+optdepends=('libappindicator-gtk3: tray icon support on some desktops')
+options=('!strip')
+source=(
+  "ava-${pkgver}.AppImage::${url}/releases/download/v${pkgver}/ava_${pkgver}_amd64.AppImage"
+  "ava.png::${url}/raw/v${pkgver}/src-tauri/icons/128x128.png"
+  "ava.desktop"
+)
+sha256sums=(
+  '82c154b8b1d483589f7098b3752805cbd8978c66609cdd74cf3b1104cf9e98fb'
+  'SKIP'
+  'SKIP'
+)
+
+package() {
+  install -Dm755 "${srcdir}/ava-${pkgver}.AppImage" "${pkgdir}/usr/lib/${pkgname}/ava.AppImage"
+
+  # Launcher. WAYLAND_DISPLAY is handled inside the app (see the WebKit workaround in main.rs).
+  install -dm755 "${pkgdir}/usr/bin"
+  cat > "${pkgdir}/usr/bin/${pkgname}" <<'EOF'
+#!/bin/sh
+exec /usr/lib/ava/ava.AppImage "$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/${pkgname}"
+
+  install -Dm644 "${srcdir}/ava.desktop" "${pkgdir}/usr/share/applications/ava.desktop"
+  install -Dm644 "${srcdir}/ava.png" "${pkgdir}/usr/share/icons/hicolor/128x128/apps/ava.png"
+}

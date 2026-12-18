@@ -1,0 +1,110 @@
+/* Game overlay window: transparent page, one dark glass card, text that reads over any game. */
+/* Only in the overlay window (it gets the is-overlay class), never in the main app. */
+.is-overlay,
+.is-overlay body,
+.is-overlay #root {
+  background: transparent !important;
+  margin: 0;
+  overflow: hidden;
+}
+
+.ov-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 100vh;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(12 14 20 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+  color: #f2f4f8;
+  font-family: var(--font);
+  font-size: 13px;
+  direction: inherit;
+}
+
+.ov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+.ov-channel {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ov-count {
+  flex: none;
+  font-size: 12px;
+  color: #b9c0d0;
+}
+
+.ov-empty {
+  margin: 4px 0;
+  color: #b9c0d0;
+}
+
+.ov-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.ov-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 4px;
+  border-radius: 8px;
+}
+.ov-row.self .ov-name {
+  font-weight: 700;
+}
+.ov-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5b6378;
+}
+.ov-row.talking .ov-dot {
+  background: #3ccf91;
+  box-shadow: 0 0 0 3px rgb(60 207 145 / 0.35);
+}
+.ov-row.talking .ov-name {
+  color: #b9f5d8;
+}
+.ov-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-muted {
+  flex: none;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* The key row in Settings. */
+.ov-keyrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ov-more {
+  padding: 2px 4px;
+  font-size: 12px;
+  color: #b9c0d0;
+}

@@ -1,0 +1,40 @@
+[package]
+name = "hamseda-core"
+version = "0.1.0"
+edition = "2021"
+description = "Hamseda core: TeamSpeak 3 connection layer built on tsclientlib"
+license = "UNLICENSED"
+
+[lib]
+name = "hamseda_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hamseda-probe"
+path = "src/bin/probe.rs"
+
+# A local copy of ts-bookkeeping that keeps a group list message when one field has a
+# value the library does not know (some servers send an unknown group naming mode).
+[patch.crates-io]
+ts-bookkeeping = { path = "vendor/ts-bookkeeping" }
+
+[dependencies]
+tsclientlib = { version = "0.2", path = "vendor/tsclientlib" }
+futures = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+time = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.21"
+anyhow = "1"
+audiopus = "0.2"
+cpal = "0.18"
+slog = "2"
+tsproto-packets = "0.1"
+tsproto-types = "0.1"
+nnnoiseless = "0.5"
+argon2 = "0.5"
+aes-gcm = "0.10"
+zeroize = "1"
+rand = "0.8"
+sonora = "0.3"

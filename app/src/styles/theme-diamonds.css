@@ -1,0 +1,12 @@
+/* Proposed: 3D diamonds with motion */
+.theme-item { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); transition: filter 0.35s ease; }
+.theme-item:hover { filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45)); }
+.theme-sw { position: relative; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); transform-style: preserve-3d; }
+.theme-sw::before { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0.28) 100%); }
+.theme-item:hover .theme-sw { transform: translateY(-4px) rotateX(14deg) rotateY(-10deg); }
+.theme-item:active .theme-sw { transform: translateY(-1px) rotateX(6deg) scale(0.96); }
+.theme-item.on .theme-sw { animation: diamond-float 3s ease-in-out infinite; }
+.theme-item.on { filter: drop-shadow(0 0 10px var(--accent)) drop-shadow(0 8px 10px rgba(0,0,0,0.4)); }
+@keyframes diamond-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .theme-sw, .theme-item.on .theme-sw { animation: none !important; transition: none; } }

@@ -1,0 +1,802 @@
+/* Liquid glass on every block of the home page, tinted by the active theme. */
+
+.srv-home {
+  position: relative;
+  background: radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
+              radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+              var(--bg-chat);
+}
+.srv-home > *:not(.modal-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+:root { --hg-top: color-mix(in srgb, var(--accent) calc(22% * var(--glass-alpha)), transparent); --hg-bottom: color-mix(in srgb, var(--accent) calc(5% * var(--glass-alpha)), transparent);
+  --hg-edge: color-mix(in srgb, var(--accent) calc(34% * var(--glass-alpha)), transparent); --hg-shine: rgba(255,255,255,0.32); }
+:root[data-theme='light'],
+:root[data-theme='paper'],
+:root[data-theme='lavender'],
+:root[data-theme='mint'],
+:root[data-theme='peach'],
+:root[data-theme='mono'],
+:root[data-theme='sakura'] { --hg-shine: rgba(255,255,255,0.85); }
+/* Cards repeat on screen, so they use a lighter blur than the rest of the glass (cheaper to paint). */
+.srv-home { --card-blur: calc(var(--glass-blur) * 0.5); }
+.srv-home .srv-card, .srv-home .srv-add-card, .srv-home .srv-search, .srv-home .srv-seg, .srv-home .srv-profile-card, .srv-home .srv-welcome, .srv-home .srv-icon-btn, .srv-home .srv-tool, .srv-home .srv-profile-btn {
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom));
+  border: 1px solid var(--hg-edge);
+  box-shadow: inset 0 1px 0 var(--hg-shine), 0 10px 26px rgba(0,0,0,0.22);
+  -webkit-backdrop-filter: blur(var(--card-blur)) saturate(170%); backdrop-filter: blur(var(--card-blur)) saturate(170%);
+}
+.srv-home .srv-seg .on { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Profile button: glass pill with avatar ring and smooth hover. */
+.srv-home .srv-profile-btn {
+  overflow: hidden;
+  padding: 2px;
+  border-radius: 12px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  transform: translateZ(0);
+  will-change: transform;
+  transition: border-color .2s ease, filter .2s ease;
+  gap: 0;
+}
+.srv-home .srv-profile-btn:hover {
+  filter: brightness(1.08);
+}
+.srv-home .srv-profile-btn:active { transform: translateZ(0) scale(.97); }
+.srv-home .srv-profile-btn:active { transform: translateY(0) scale(.97); }
+.srv-home .srv-profile-btn .avatar,
+.srv-home .srv-profile-btn .avatar-img {
+  border-radius: 10px;
+  border: 2px solid var(--accent);
+  box-sizing: border-box;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  transition: border-color .2s ease;
+}
+.srv-home .srv-profile-btn:hover .avatar,
+.srv-home .srv-profile-btn:hover .avatar-img {
+  border-color: color-mix(in srgb, var(--accent) 80%, #fff);
+}
+.srv-home .srv-profile-btn:hover .avatar {
+  box-shadow: 0 0 0 2px var(--bg-chat), 0 0 0 3px color-mix(in srgb, var(--accent) 80%, #fff);
+}
+.srv-home .srv-profile-btn svg {
+  color: var(--text-muted);
+  flex: none;
+  transition: transform .2s ease, color .2s ease;
+}
+.srv-home .srv-profile-btn:hover svg {
+  color: var(--text);
+  transform: translateY(1px);
+}
+
+/* Title typography: larger gradient heading, eyebrow with accent dot, connected count as a pill. */
+.srv-home .srv-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  /* Text stays on the theme's text colour (readable on light green/cyan glass); the accent lives in the dot. */
+  color: var(--text);
+}
+.srv-home .srv-search input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.srv-home .srv-eyebrow::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.srv-home .srv-title h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  background: linear-gradient(120deg, var(--text) 0%, color-mix(in srgb, var(--accent) 70%, var(--text)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.srv-home .srv-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--good, #38d39a) 14%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.srv-home .srv-sub::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--good, #38d39a);
+  box-shadow: 0 0 6px var(--good, #38d39a);
+}
+
+/* Top bar becomes a glass panel. */
+.srv-home .srv-top {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom));
+  border: 1px solid var(--hg-edge);
+  box-shadow: inset 0 1px 0 var(--hg-shine), 0 12px 30px rgba(0,0,0,0.25);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  margin-bottom: 14px;
+}
+
+/* Cards: smoother lift and glow on hover. */
+.srv-home .srv-card, .srv-home .srv-add-card {
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease;
+}
+.srv-home .srv-card:hover, .srv-home .srv-add-card:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 1px 0 var(--hg-shine), 0 18px 36px rgba(0,0,0,0.3);
+}
+
+/* Profile page avatar: square (rounded rect) instead of round. */
+.srv-home .srv-profile-avatar .avatar,
+.srv-home .srv-profile-avatar .avatar-img {
+  border-radius: 18px;
+  image-rendering: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Empty state glass */
+.srv-home .srv-empty {
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom));
+  border: 1px solid var(--hg-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%); backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+.srv-home .srv-card:hover, .srv-home .srv-add-card:hover { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) calc(30% * var(--glass-alpha)), transparent), color-mix(in srgb, var(--accent) calc(8% * var(--glass-alpha)), transparent)); }
+
+/* Server cards: the Log-in button gets the theme colour, a shine on hover and a small lift. */
+.srv-grid > .srv-card .srv-btn {
+  position: relative; overflow: hidden; height: 40px; min-width: 120px; padding: 0 22px; border-radius: 12px; border: 0; color: #fff; font-weight: 700; letter-spacing: 0.2px;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--accent-2)));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 1px 0 rgba(255,255,255,0.35);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, filter .2s ease;
+}
+.srv-grid > .srv-card .srv-btn::after {
+  content: ''; position: absolute; top: 0; inset-inline-start: -60%; width: 50%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); transition: inset-inline-start .6s ease;
+}
+/* No CSS filter on hover: filter on a glass card makes WebView2 leave stale light patches elsewhere on the page. */
+.srv-grid > .srv-card .srv-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.45); }
+.srv-grid > .srv-card .srv-btn:hover::after { inset-inline-start: 130%; }
+.srv-grid > .srv-card .srv-btn:active { transform: translateY(0) scale(.97); }
+
+/* ---------- server cards: the connect button keeps its size, and the grid follows the window ---------- */
+.srv-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(168px, 14vw, 240px), 1fr)); }
+.srv-grid > .srv-card { aspect-ratio: auto; min-height: 190px; }
+.srv-grid > .srv-card .srv-btn { flex: none; max-width: 100%; }
+.srv-card .srv-name { max-width: 100%; }
+
+/* ---------- header: the picture and the title stay together; the buttons go to the other end ---------- */
+.srv-home .srv-title { justify-content: flex-start; flex-wrap: wrap; row-gap: 12px; }
+.srv-home .srv-title .srv-title-actions { margin-inline-start: auto; flex-wrap: wrap; }
+.srv-home .srv-title > div:not(.srv-title-actions) { min-width: 0; }
+
+/* Dialogs: the page behind is dimmed and blurred, so it does not distract. */
+.modal-backdrop {
+  background: rgb(0 0 0 / 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Light themes: frosted white glass with only a hint of the accent, so text keeps its contrast. */
+:root[data-theme='light'], :root[data-theme='sakura'], :root[data-theme='paper'], :root[data-theme='lavender'],
+:root[data-theme='mint'], :root[data-theme='peach'], :root[data-theme='mono'] {
+  --hg-top: color-mix(in srgb, var(--accent) calc(9% * var(--glass-alpha)), rgba(255,255,255,0.6));
+  --hg-bottom: color-mix(in srgb, var(--accent) calc(3% * var(--glass-alpha)), rgba(255,255,255,0.32));
+  --hg-edge: color-mix(in srgb, var(--accent) calc(22% * var(--glass-alpha)), transparent);
+}
+/* Very bright accents (lime, phosphor green) tint dark glass less so it stays clean. */
+:root[data-theme='volt'], :root[data-theme='terminal'] {
+  --hg-top: color-mix(in srgb, var(--accent) calc(11% * var(--glass-alpha)), transparent);
+  --hg-bottom: color-mix(in srgb, var(--accent) calc(3% * var(--glass-alpha)), transparent);
+}
+
+/* Profile page: every block is liquid glass too, like the home cards. */
+.srv-home.srv-page .srv-section,
+.srv-home.srv-page .srv-idbox,
+.srv-home.srv-page .srv-sp-item,
+.srv-home.srv-page .srv-field input,
+.srv-home.srv-page .srv-field textarea,
+.srv-home.srv-page .srv-banner-preview,
+.srv-home.srv-page .srv-banner-upload,
+.srv-home.srv-page .srv-tool,
+.srv-home.srv-page .srv-badge {
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom));
+  border: 1px solid var(--hg-edge);
+  box-shadow: inset 0 1px 0 var(--hg-shine);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+.srv-home.srv-page .srv-sp-item:hover {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) calc(18% * var(--glass-alpha)), transparent), var(--hg-bottom));
+}
+.srv-home.srv-page .srv-sp-item.on {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) calc(34% * var(--glass-alpha)), transparent), var(--hg-bottom));
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 1px 0 var(--hg-shine);
+}
+.srv-home.srv-page .srv-profile-tabs {
+  border-bottom: none;
+  margin: 14px 24px 0;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom));
+  border: 1px solid var(--hg-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+.srv-home.srv-page .srv-profile-tabs button {
+  flex: 1;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.srv-home.srv-page .srv-profile-tabs button.on {
+  background: color-mix(in srgb, var(--accent) calc(30% * var(--glass-alpha)), transparent);
+}
+.srv-home.srv-page .srv-profile-tabs button { color: var(--text-muted); }
+.srv-home.srv-page .srv-profile-tabs button.on { color: var(--text); font-weight: 700; }
+.srv-home.srv-page .srv-profile-tabs button.on::after { display: none; }
+
+/* Contrast fix: small profile text stays readable on dark and colored themes. */
+.srv-home.srv-page .srv-profile-banner-actions .srv-tool {
+  background: rgba(8, 12, 22, 0.72);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.srv-home.srv-page .srv-sp-item small,
+.srv-home.srv-page .srv-idbox span {
+  color: var(--text);
+}
+.srv-home.srv-page .srv-section p,
+.srv-home.srv-page .srv-status-note,
+.srv-home.srv-page .srv-profile-tabs button:not(.on) {
+  color: color-mix(in srgb, var(--text) 86%, var(--text-muted));
+}
+/* Aurora and forest glass is light over a bright accent: a dark layer under the cards keeps small text readable. */
+:root[data-theme='aurora'] .srv-home.srv-page .srv-sp-item,
+:root[data-theme='aurora'] .srv-home.srv-page .srv-sp-item:hover,
+:root[data-theme='aurora'] .srv-home.srv-page .srv-sp-item.on,
+:root[data-theme='aurora'] .srv-home.srv-page .srv-idbox,
+:root[data-theme='forest'] .srv-home.srv-page .srv-sp-item,
+:root[data-theme='forest'] .srv-home.srv-page .srv-sp-item:hover,
+:root[data-theme='forest'] .srv-home.srv-page .srv-sp-item.on,
+:root[data-theme='forest'] .srv-home.srv-page .srv-idbox,
+:root[data-theme='aurora'] .srv-home.srv-page .srv-profile-tabs,
+:root[data-theme='forest'] .srv-home.srv-page .srv-profile-tabs {
+  background-color: rgba(6, 10, 18, 0.55);
+}
+
+/* Add-server window: liquid glass, like the home page cards. */
+.modal.modal-glass {
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom)), color-mix(in srgb, var(--bg-modal) 80%, transparent);
+  border: 1px solid var(--hg-edge);
+  box-shadow: inset 0 1px 0 var(--hg-shine), var(--shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+.modal.modal-glass .modal-foot {
+  background: transparent;
+  border-top-color: var(--hg-edge);
+}
+
+/* Glass dialogs: labels and menu items use the full text color so they stay readable on every theme. */
+.modal.modal-glass .field > span,
+.modal.modal-glass .check-row span,
+.modal.modal-glass label span,
+.modal.modal-glass .st-nav button {
+  color: var(--text);
+}
+.modal.modal-glass .modal-body p,
+.modal.modal-glass .modal-body small {
+  color: color-mix(in srgb, var(--text) 86%, var(--text-muted));
+}
+/* The active settings tab: accent tint over the dialog's own color, so the text stays readable. */
+.modal.modal-glass .st-nav button.on {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-modal)) !important;
+}
+.modal.modal-glass .st-body .segmented button:not(.on) {
+  color: var(--text);
+  opacity: 1;
+}
+
+/* Checkboxes: rounded glass boxes with a gradient fill and a clear check mark when on. */
+input[type='checkbox'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin: 0;
+  padding: 0;
+  display: inline-grid;
+  place-content: center;
+  border-radius: 7px;
+  border: 1.5px solid color-mix(in srgb, var(--text) 42%, transparent);
+  background: color-mix(in srgb, var(--bg-modal) 70%, transparent);
+  box-shadow: inset 0 1px 0 var(--hg-shine);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+input[type='checkbox']::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border-right: 2.5px solid var(--accent-text);
+  border-bottom: 2.5px solid var(--accent-text);
+  transform: rotate(45deg) scale(0);
+  transition: transform .18s ease;
+}
+input[type='checkbox']:hover { border-color: var(--accent); }
+input[type='checkbox']:checked {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
+}
+input[type='checkbox']:checked::after { transform: rotate(45deg) scale(1); }
+input[type='checkbox']:active:not(:disabled) { transform: scale(.9); }
+input[type='checkbox']:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type='checkbox']:disabled { opacity: .5; cursor: default; }
+/* Settings rows set checkbox width to auto, which squeezed the box; keep the glass size. */
+.modal .select-row input[type='checkbox'],
+.modal .check input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+}
+
+/* Update section: a glass card with a status icon, the version and one clear action. */
+/* The update block: the label, the card and the note each get their own space. */
+.field:has(> .upd-card) {
+  display: grid;
+  gap: 10px;
+}
+.field:has(> .upd-card) > span {
+  margin: 0;
+}
+.upd-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--hg-edge);
+  background: linear-gradient(145deg, var(--hg-top), var(--hg-bottom));
+  box-shadow: inset 0 1px 0 var(--hg-shine);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+.upd-ico {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.upd-card.upd-available .upd-ico {
+  color: var(--accent-text);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.upd-card.upd-upToDate .upd-ico {
+  color: var(--good);
+  background: color-mix(in srgb, var(--good) 20%, transparent);
+}
+.upd-card.upd-failed .upd-ico {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 20%, transparent);
+}
+.upd-main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.upd-main strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.upd-main small {
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--text) 86%, var(--text-muted));
+}
+.upd-btn {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--hg-edge);
+  background: color-mix(in srgb, var(--bg-modal) 60%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s ease, background .18s ease, box-shadow .18s ease;
+}
+.upd-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.upd-btn:active:not(:disabled) { transform: scale(.97); }
+.upd-btn.primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-text);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.upd-btn:disabled { opacity: .6; cursor: default; }
+.upd-detail { margin-top: 8px; color: var(--bad); }
+.field:has(> .upd-card) > .hint { margin: 0; padding-inline: 2px; }
+@media (max-width: 380px) {
+  .upd-card { flex-wrap: wrap; }
+  .upd-card > .upd-btn { width: 100%; }
+}
+.upd-spin { animation: upd-spin 1s linear infinite; }
+@keyframes upd-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .upd-spin { animation: none; } }
+
+/* ---- Motion ---- */
+
+/* Status filter (all / connected / disconnected): one pill slides between the options. */
+.srv-seg[data-seg] { position: relative; isolation: isolate; gap: 0; }
+/* Equal-width options with no gap, so the pill lands exactly under the selected option. */
+.srv-seg[data-seg] button { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; }
+.srv-seg[data-seg]::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  inset-inline-start: 3px;
+  width: calc((100% - 6px) / var(--seg-count, 1));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  transform: translateX(calc(var(--seg-index, 0) * var(--seg-dir, 1) * 100%));
+  transition: transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1);
+  z-index: 0;
+  pointer-events: none;
+}
+.srv-seg[data-seg]:dir(rtl) { --seg-dir: -1; }
+.srv-seg[data-seg] button { position: relative; z-index: 1; transition: color .25s ease; }
+.srv-home .srv-seg[data-seg] .on { background: transparent; }
+
+/* Voice channels: a soft hover lift, a ping ring on the channel you are in, and a gentle entrance. */
+.channels > li { animation: ch-in .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ch-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.channel { transition: background .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+.channel:hover { transform: translateX(-2px); }
+.channel .ch-ic { display: inline-grid; place-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1), color .2s ease; }
+.channel:hover .ch-ic { transform: scale(1.14) rotate(-6deg); }
+.channel.joined .ch-ic { position: relative; color: var(--good); }
+.channel.joined .ch-ic::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--good);
+  opacity: 0;
+  pointer-events: none;
+  animation: ch-ping 2.2s ease-out infinite;
+}
+@keyframes ch-ping {
+  0% { transform: scale(.7); opacity: .65; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .channels > li, .channel, .channel .ch-ic, .channel.joined .ch-ic::after, .srv-seg[data-seg]::before { animation: none !important; transition: none !important; }
+}
+
+/* Server names: a plain English name cut by the ellipsis keeps its "…" at the end, even in RTL. */
+.srv-card .srv-name {
+  unicode-bidi: plaintext;
+}
+
+/* Phone: each server is a compact row (avatar, name and status, then its buttons), so more
+   servers fit on screen. Desktop keeps the tall cards. */
+@media (max-width: 520px) {
+  .srv-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .srv-grid > .srv-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 8px;
+    min-height: 0;
+    padding: 14px;
+    text-align: start;
+    border-radius: 18px;
+  }
+  .srv-grid > .srv-card::before {
+    display: none;
+  }
+  .srv-grid > .srv-card .srv-more {
+    top: 8px;
+    inset-inline-end: 8px;
+  }
+  .srv-grid > .srv-card .srv-avatar-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .srv-grid > .srv-card .srv-name {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    text-align: right;
+    padding-inline-end: 28px;
+  }
+  .srv-grid > .srv-card .srv-status {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    justify-self: start;
+  }
+  .srv-grid > .srv-card .srv-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Sliders always run left to right, so the thumb position matches the number shown
+   (in an RTL page a browser would flip them and 100% would sit at the left end). */
+input[type='range'] {
+  direction: ltr;
+}
+
+/* Channel file panel: its own full-width row above the message buttons. */
+.composer:has(> .file-panel) {
+  flex-wrap: wrap;
+}
+.composer > .file-panel {
+  flex: 0 0 100%;
+  order: -1;
+}
+
+/* Phone: the emoji button is left to the phone keyboard, and the other buttons are smaller,
+   so the message box keeps enough width to type in. */
+@media (max-width: 520px) {
+  .composer button[aria-label='ایموجی'] {
+    display: none;
+  }
+  .composer .icon-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+  }
+}
+
+/* Advanced settings: the cards keep a clear gap between them. */
+.st-plain {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Secondary text: "faint" text was too light to read in most themes (about 3:1 on the panes).
+   It now uses the muted colour, which passes 4.5:1 in every theme. */
+:root {
+  --text-faint: var(--text-muted) !important;
+}
+/* Liquid: the muted text was light grey on the frosted glass. Darker, same hue. */
+:root[data-theme='liquid'] {
+  --text-muted: rgb(40 40 48 / 0.78);
+}
+
+/* ---------- Glass theme: neutral, with real glass depth (light from the top-left edge) ---------- */
+:root[data-theme='glass'] body {
+  background:
+    radial-gradient(circle at 20% 14%, rgb(255 255 255 / 0.34) 0, rgb(255 255 255 / 0) 24%),
+    radial-gradient(circle at 86% 78%, rgb(255 255 255 / 0.26) 0, rgb(255 255 255 / 0) 28%),
+    radial-gradient(circle at 56% 44%, rgb(255 255 255 / 0.07) 0, rgb(255 255 255 / 0) 40%),
+    linear-gradient(135deg, #5a5b63 0%, #232429 45%, #55565e 100%) fixed;
+}
+:root[data-theme='glass'] .rail,
+:root[data-theme='glass'] .left-col,
+:root[data-theme='glass'] .members,
+:root[data-theme='glass'] .composer {
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.03) 42%, rgb(255 255 255 / 0.07) 100%);
+  border-color: rgb(255 255 255 / 0.32);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 1px 0 0 rgb(255 255 255 / 0.14),
+    0 18px 50px rgb(0 0 0 / 0.36);
+}
+
+/* ---------- Liquid theme: neutral frosted glass, names readable ---------- */
+/* The blue cast came from boosting colours behind the panels, so the saturation boost is removed. */
+:root[data-theme='liquid'] .rail,
+:root[data-theme='liquid'] .left-col,
+:root[data-theme='liquid'] .members,
+:root[data-theme='liquid'] .chat-area,
+:root[data-theme='liquid'] .composer {
+  backdrop-filter: blur(var(--glass-blur)) saturate(100%) brightness(1.03);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(100%) brightness(1.03);
+}
+/* Names keep their role colours, darkened so they read on the light glass. */
+:root[data-theme='liquid'] .m-name,
+:root[data-theme='liquid'] .u-name {
+  filter: brightness(0.6) saturate(1.2);
+}
+/* Liquid: the channel and member cards also sampled the background with a colour boost,
+   which turned them blue. They keep the neutral glass now. */
+:root[data-theme='liquid'] .channels > li:has(> button.channel),
+:root[data-theme='liquid'] .members section,
+:root[data-theme='liquid'] .srv-home .srv-card {
+  backdrop-filter: blur(var(--glass-blur)) saturate(100%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(100%);
+}
+/* Liquid: a neutral grey background, so the glass panels do not pick up a blue cast. */
+:root[data-theme='liquid'] body {
+  background: linear-gradient(135deg, #e4e4e6 0%, #cbcbce 50%, #ececee 100%) fixed;
+}
+
+/* Liquid: the cards and home glows used the blue accent as a tint, so they looked blue. Use neutral white glass instead. */
+:root[data-theme='liquid'] {
+  --hg-top: rgb(255 255 255 / 0.6);
+  --hg-bottom: rgb(255 255 255 / 0.32);
+  --hg-edge: rgb(255 255 255 / 0.8);
+}
+:root[data-theme='liquid'] .srv-home {
+  background: var(--bg-chat);
+}
+
+/* Glass: the connection filter and search pill were too faint on the grey glass, so they get a darker base. */
+:root[data-theme='glass'] .srv-home .srv-seg {
+  background: rgb(0 0 0 / 0.28);
+  border-color: rgb(255 255 255 / 0.18);
+}
+:root[data-theme='glass'] .srv-home .srv-seg button {
+  color: rgb(255 255 255 / 0.9);
+}
+:root[data-theme='glass'] .srv-home .srv-seg .on {
+  background: rgb(255 255 255 / 0.3);
+  color: #fff;
+}
+
+/* ---- Voice channel column: calmer cards, a clear selected channel, neat user rows ---- */
+.channels > li { margin-bottom: 8px; }
+.channels > li:has(> button.channel) {
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-input) 55%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.channels > li > button.channel {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.channels > li > button.channel.joined {
+  border-inline-start: 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+.channels > li .channel-users {
+  margin: 2px 8px 6px 14px;
+  border-inline-start: 1px solid var(--border);
+}
+.channels > li .channel-users li {
+  padding: 5px 8px;
+  border-radius: 8px;
+  margin: 2px 0;
+}
+.channels > li .channel-users li:hover {
+  background: var(--bg-hover);
+}
+.channels > li .channel-users .u-name {
+  font-size: 13px;
+  color: var(--text);
+}
+.channels .cat {
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* ---- Member column: same calm cards as the voice column ---- */
+.members section {
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, var(--bg-input) 55%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.members section h4 {
+  margin: 6px 8px 4px;
+  color: var(--text-muted);
+}
+.members section .member-row {
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+.members section .member-row:hover {
+  background: var(--bg-hover);
+}
+
+/* Composer: a little breathing room between the typed text and the buttons. */
+.composer textarea {
+  padding-inline: 4px 12px;
+}
+
+/* ---- Rank badges next to member names (like TeamSpeak server group icons) ---- */
+.rank-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 2px;
+}
+.rank-badges i {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+.rank-badges i.more {
+  width: auto;
+  padding: 0 4px;
+  background: rgb(255 255 255 / 0.14);
+  color: var(--text-muted);
+}
+.profile-roles-title {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+/* Server group icons (pictures from the server) */
+.rank-badges i:has(> img),
+.rank-badges i > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.rank-badges i:has(> img) { background: transparent !important; }
+.role-icon { width: 16px; height: 16px; object-fit: contain; flex: none; }

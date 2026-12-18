@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ava
+Comment=Voice chat client for TeamSpeak servers
+Exec=ava %U
+Icon=ava
+Terminal=false
+Categories=Network;Audio;
+StartupWMClass=ava

@@ -1,0 +1,295 @@
+/* ── Screen sharing (TeamSpeak 6) ─────────────────────────────────────────── */
+
+/* With the share button there are five actions in a 264px column: a little tighter, so the name still fits. */
+.user-panel .icon-btn {
+  width: 28px;
+}
+
+.user-panel .user-actions {
+  gap: 0;
+}
+
+/* The share button in the user panel: red with a viewer count while we stream. */
+.ss-stop-btn {
+  position: relative;
+  color: var(--bad);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 45%, transparent);
+}
+
+.ss-stop-btn:hover:not(:disabled) {
+  background: var(--bad);
+  color: #fff;
+}
+
+.ss-badge {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--bad);
+  border: 1px solid var(--bg-panel);
+}
+
+.ss-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bad);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 22%, transparent);
+}
+
+.ss-end {
+  border: 0;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 12px;
+  color: #fff;
+  background: var(--bad);
+  cursor: pointer;
+}
+
+.ss-end:hover {
+  filter: brightness(1.08);
+}
+
+.ss-stage {
+  margin: 8px 12px 0;
+  border: 1px solid var(--line, #2a3040);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05070c;
+  display: flex;
+  flex-direction: column;
+}
+
+.ss-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: min(52vh, 520px);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: #05070c;
+}
+
+.ss-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #05070c;
+}
+
+.ss-waiting {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.ss-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--line, #2a3040);
+  font-size: 13px;
+}
+
+.ss-mut {
+  color: var(--text-muted);
+}
+
+.ss-meta .ss-end {
+  margin-inline-start: auto;
+}
+
+.ss-list {
+  margin: 8px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ss-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line, #2a3040);
+  font-size: 13px;
+}
+
+.ss-watch {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: #fff;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.ss-request {
+  margin: 8px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-panel));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.ss-request .ss-primary {
+  margin-inline-start: auto;
+}
+
+.ss-error {
+  margin: 8px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--bg-panel));
+}
+
+.ss-error .icon-btn {
+  margin-inline-start: auto;
+}
+
+.ss-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 55%);
+}
+
+.ss-modal {
+  width: min(440px, calc(100vw - 32px));
+  border-radius: 14px;
+  background: var(--bg-modal);
+  border: 1px solid var(--line, #2a3040);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ss-modal header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.ss-modal header .icon-btn {
+  margin-inline-start: auto;
+}
+
+.ss-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ss-seg {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line, #2a3040);
+}
+
+.ss-seg button {
+  flex: 1;
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ss-seg button.on {
+  background: var(--accent);
+  color: #fff;
+}
+
+.ss-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ss-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.ss-modal footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ss-primary {
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.ss-primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ss-ghost {
+  border: 1px solid var(--line, #2a3040);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ss-ghost:hover {
+  background: var(--bg-panel);
+}

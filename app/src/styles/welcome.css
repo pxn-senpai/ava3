@@ -1,0 +1,98 @@
+/* Welcome shown on the first connection to a server (components/ServerWelcome.tsx).
+   Resting the pointer on the card sets data-paused, which freezes the fade. */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 6, 10, 0.35);
+  animation: welcome-fade 4.2s ease forwards;
+}
+.welcome[data-paused],
+.welcome[data-paused] * {
+  animation-play-state: paused;
+}
+.welcome-glass {
+  position: relative;
+  overflow: hidden;
+  width: min(340px, calc(100vw - 32px));
+  padding: 26px 24px 22px;
+  border-radius: 26px;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 24px 60px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  color: #eef1ff;
+}
+.welcome-badge {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(120, 150, 255, 0.95), rgba(79, 124, 255, 0.9));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(79, 124, 255, 0.35);
+}
+.welcome-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.6;
+  font-weight: 700;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+.welcome-name {
+  background: linear-gradient(90deg, #9db4ff, #c7a8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.welcome-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.welcome-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #9db4ff, #c7a8ff);
+  transform-origin: right center;
+  animation: welcome-drain var(--welcome-ms, 3200ms) linear forwards;
+}
+/* Fade-out after the hold: the card lifts slightly while it disappears. */
+@keyframes welcome-fade {
+  0% { opacity: 0; transform: translateY(12px) scale(0.98); }
+  7% { opacity: 1; transform: none; }
+  76% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(1.02); visibility: hidden; }
+}
+@keyframes welcome-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+/* Reduced motion: no movement; the text still stays for the same time, then goes. */
+@media (prefers-reduced-motion: reduce) {
+  .welcome { animation-name: welcome-fade-plain; }
+  .welcome-bar i { animation: none; transform: scaleX(0); transition: none; }
+}
+@keyframes welcome-fade-plain {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* The welcome only blocks its own card, so taps on the screen behind it still work while it fades. */
+.welcome { pointer-events: none; }
+.welcome-glass { pointer-events: auto; }
