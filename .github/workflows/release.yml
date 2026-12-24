@@ -1,0 +1,202 @@
+# Release: builds the app for Windows, Linux and macOS, signs the update files and
+# publishes everything (plus latest.json) to one GitHub release. Installed copies of
+# Ava 3 read latest.json to find the newest version and install it from the app.
+#
+# Trigger: push a tag like v0.3.0, or start this workflow by hand with the tag name.
+# The tag must match "version" in src-tauri/tauri.conf.json.
+#
+# Repository secrets:
+#   TAURI_SIGNING_PRIVATE_KEY          - updater private key (required)
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD - key password (only if the key has one)
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.3.0 (empty = version in tauri.conf.json)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Work out the tag and version
+        id: meta
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then TAG="v$VERSION"; fi
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $TAG does not match the version v$VERSION in src-tauri/tauri.conf.json"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG"
+
+      - name: Create the release if it is missing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "اوا ۳ $TAG" --notes-file .github/release-notes.md
+          fi
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb,rpm
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - os: macos-14
+            target: aarch64-apple-darwin
+            bundles: dmg,app
+          - os: macos-14
+            target: x86_64-apple-darwin
+            bundles: dmg,app
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Linux system libraries
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libopus-dev libssl-dev pkg-config rpm
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install JavaScript packages
+        run: npm install --no-audit --no-fund
+
+      - name: Build the app and the installers
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          npx tauri build --target "${{ matrix.target }}" --bundles "${{ matrix.bundles }}" \
+            --config '{"bundle":{"createUpdaterArtifacts":true}}'
+
+      - name: Collect the files for the release
+        shell: bash
+        run: |
+          V="${{ needs.prepare.outputs.version }}"
+          T="${{ matrix.target }}"
+          B="src-tauri/target/$T/release/bundle"
+          mkdir -p dist-release
+          cp "$B"/appimage/*.AppImage "$B"/appimage/*.AppImage.sig dist-release/ 2>/dev/null || true
+          cp "$B"/deb/*.deb dist-release/ 2>/dev/null || true
+          cp "$B"/rpm/*.rpm dist-release/ 2>/dev/null || true
+          cp "$B"/nsis/*-setup.exe "$B"/nsis/*-setup.exe.sig dist-release/ 2>/dev/null || true
+          cp "$B"/dmg/*.dmg dist-release/ 2>/dev/null || true
+          if [ -f "$B/macos/ava.app.tar.gz" ]; then
+            if [ "$T" = "aarch64-apple-darwin" ]; then SUF=aarch64; else SUF=x64; fi
+            cp "$B/macos/ava.app.tar.gz" "dist-release/ava_${V}_${SUF}.app.tar.gz"
+            cp "$B/macos/ava.app.tar.gz.sig" "dist-release/ava_${V}_${SUF}.app.tar.gz.sig"
+          fi
+          ls -l dist-release
+
+      - name: Attach the files to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" dist-release/* --repo "$GITHUB_REPOSITORY" --clobber
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the signature files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p sigs
+          gh release download "${{ needs.prepare.outputs.tag }}" --repo "$GITHUB_REPOSITORY" \
+            --pattern "*.sig" --dir sigs --clobber
+          ls -l sigs
+
+      - name: Build latest.json for the updater
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const tag = process.env.TAG, version = process.env.VERSION, repo = process.env.REPO;
+          const base = `https://github.com/${repo}/releases/download/${tag}/`;
+          const platforms = {};
+          for (const f of fs.readdirSync('sigs')) {
+            if (!f.endsWith('.sig')) continue;
+            const asset = f.replace(/\.sig$/, '');
+            const signature = fs.readFileSync(path.join('sigs', f), 'utf8').trim();
+            let key = null;
+            if (/x64-setup\.exe$/.test(asset)) key = 'windows-x86_64';
+            else if (/\.AppImage$/.test(asset)) key = 'linux-x86_64';
+            else if (/_aarch64\.app\.tar\.gz$/.test(asset)) key = 'darwin-aarch64';
+            else if (/_x64\.app\.tar\.gz$/.test(asset)) key = 'darwin-x86_64';
+            if (key) platforms[key] = { signature, url: base + asset };
+          }
+          const need = ['windows-x86_64', 'linux-x86_64', 'darwin-aarch64', 'darwin-x86_64'];
+          const missing = need.filter((k) => !platforms[k]);
+          if (missing.length) {
+            console.error('Missing update files: ' + missing.join(', '));
+            process.exit(1);
+          }
+          const json = {
+            version,
+            notes: `اوا ۳ ${tag} — نسخه جدید با تغییرات و رفع اشکال.`,
+            pub_date: new Date().toISOString(),
+            platforms,
+          };
+          fs.writeFileSync('latest.json', JSON.stringify(json, null, 2) + '\n');
+          NODE
+          cat latest.json
+
+      - name: Publish latest.json and mark the release as latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release upload "$TAG" latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
