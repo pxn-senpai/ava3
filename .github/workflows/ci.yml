@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: App typecheck and build
+        working-directory: app
+        run: npm run build
+      - name: Signal tests
+        working-directory: signal
+        run: npm ci && npm test
+      - name: Bridge syntax
+        run: for f in bridge/src/*.mjs; do node --check "$f"; done
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Core tests
+        working-directory: core
+        run: cargo test --all-targets
