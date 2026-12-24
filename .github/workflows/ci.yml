@@ -29,6 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install core system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libopus-dev libssl-dev pkg-config
       - name: Core tests
         working-directory: core
         run: cargo test --all-targets
