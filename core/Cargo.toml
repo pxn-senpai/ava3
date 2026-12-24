@@ -13,6 +13,10 @@ path = "src/lib.rs"
 name = "ava-probe"
 path = "src/bin/probe.rs"
 
+[[bin]]
+name = "ava-chat2"
+path = "src/bin/ava-chat2.rs"
+
 # A local copy of ts-bookkeeping that keeps a group list message when one field has a
 # value the library does not know (some servers send an unknown group naming mode).
 [patch.crates-io]
