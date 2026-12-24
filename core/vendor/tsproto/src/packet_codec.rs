@@ -45,6 +45,8 @@ impl PacketCodec {
 		con: &mut Connection, cx: &mut Context, mut packet_data: Vec<u8>,
 	) -> Result<()> {
 		let mut ack = false;
+		let mut ack_id: Option<u16> = None;
+
 
 		let dir = if con.is_client { Direction::S2C } else { Direction::C2S };
 		let packet = InPacket::new(dir, &packet_data);
@@ -133,9 +135,20 @@ impl PacketCodec {
 			let packet = InPacket::new(dir, &packet_data);
 			match p_type {
 				PacketType::Command | PacketType::CommandLow => {
-					ack = true;
+					let type_i = p_type.to_usize().unwrap();
+					let prev_next = con.codec.incoming_p_ids[type_i].packet_id;
 
 					let commands = Self::handle_command_packet(con, packet_data)?;
+
+					// Acknowledge only packets that were processed in order. If an
+					// out-of-order packet is acked too, the server considers the
+					// missing packet before it as delivered and never resends it.
+					// Ack the highest packet processed in order, so packets that
+					// were queued earlier and are now processed get acked as well.
+					ack = con.codec.incoming_p_ids[type_i].packet_id != prev_next;
+					if ack {
+						ack_id = Some(con.codec.incoming_p_ids[type_i].packet_id.wrapping_sub(1));
+					}
 
 					// Be careful with command packets, they are guaranteed to
 					// be in the right order now.
@@ -243,7 +256,8 @@ impl PacketCodec {
 
 		// Send ack
 		if ack {
-			con.send_ack_packet(cx, OutAck::new(dir.reverse(), p_type, id))?;
+			let ack_id = ack_id.unwrap_or(id);
+			con.send_ack_packet(cx, OutAck::new(dir.reverse(), p_type, ack_id))?;
 		}
 
 		Ok(())

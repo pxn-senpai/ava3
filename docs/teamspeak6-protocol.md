@@ -16,6 +16,15 @@ TSSERVER_QUERY_ADMIN_API_KEY=<test-key> \
 
 ## اتصال صوتی (پروتکل کلاینت TS3)
 
+- **دیده‌شده در beta15.1 با پیاده‌سازی خودمان (`core/ts6`):** هندشیک کامل شد و سرور `initserver` را برگرداند. ترتیب دقیق:
+  1. `Init0` ← `Init1`، `Init2` ← `Init3`، سپس `Init4` که فرمان `clientinitiv alpha=... omega=... ot=1 ip` را داخل خود دارد.
+  2. پاسخ سرور `initivexpand2` است (بسته‌ی `Command` با شناسه‌ی ۰ و ۱، تکه‌تکه و با کلید ثابت fake رمزنگاری شده). مجوز داخل `l` (نوع بلوک ۸ برای TS6)، امضا با `proof` و کلید `omega` بررسی می‌شود.
+  3. کلاینت `clientek ek=... proof=...` را با شناسه‌ی ۱ می‌فرستد. شناسه‌ی ۱ از سمت کلاینت و شناسه‌ی ۰ برای اولین `Ack` کلاینت با کلید fake رمز می‌شوند.
+  4. سرور `clientek` را با یک بسته‌ی `Ack` عادی تأیید می‌کند؛ **`initserver` بعد از `clientinit` می‌آید، نه بلافاصله بعد از `clientek`**.
+  5. در `clientinit` فرستادن `client_key_offset=<counter هویت>` لازم است؛ بدون آن سرور خطای ۵۱۹ (`could not validate client identity`) می‌دهد. `client_version_sign` و `client_version` هم باید یک جفت معتبر باشند وگرنه خطای ۵۲۵ (`client is modified`).
+  6. بعد از `initserver` سرور `channellist`، `notifycliententerview`، `notifychannelgrouplist` و `notifyservergrouplist` را می‌فرستد.
+- **نکته‌ی هدر:** در `InPacket` بایت‌های associated data برای رمزنگاری در بسته‌های S2C فقط `data[8..11]` (شناسه + نوع) و در C2S برابر `data[8..13]` (شناسه + client id + نوع) است.
+
 - **دیده‌شده / گزارش‌شده:** سرور TS6 همان مسیر TS3 را روی UDP 9987 جواب می‌دهد. کلاینت TS3 با زنجیره‌ی مجوز `initivexpand2` و بلوک مجوز سرور TS5/TS6 (نوع ۸) وصل می‌شود. `tsproto` در `core/vendor/tsproto` همین نوع ۸ را پشتیبانی می‌کند.
 - **گزارش‌شده:** شناسه‌ی یکتا (`client_unique_identifier`) در TS3 برابر `base64(SHA1(omega))` (۲۸ کاراکتر) و در TS6 برابر `base64(SHA256(omega))` (۴۴ کاراکتر) است. یعنی یک هویت روی TS3 و TS6 دو شناسه‌ی متفاوت می‌گیرد.
 - **گزارش‌شده:** فیلدهای تازه‌ی TS6 در پیام‌های کتاب: `virtualserver_address` و `virtualserver_version_sign` در `initserver`، و `client_is_streaming` در `initserver` و `notifycliententerview`.

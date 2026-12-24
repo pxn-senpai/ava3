@@ -42,7 +42,7 @@ for (const [w, h] of SIZES) {
 	const p = await browser.newPage({ viewport: { width: w, height: h } });
 	p.on('pageerror', (e) => console.error('pageerror:', e.message));
 	await p.goto(BASE);
-	await p.evaluate((s) => { localStorage.clear(); localStorage.setItem('hamseda.servers', JSON.stringify(s)); }, SERVERS);
+	await p.evaluate((s) => { localStorage.clear(); localStorage.setItem('ava.servers', JSON.stringify(s)); }, SERVERS);
 	await p.reload();
 	await p.waitForSelector('.srv-card .srv-btn', { timeout: 30000 });
 	await p.waitForTimeout(300);

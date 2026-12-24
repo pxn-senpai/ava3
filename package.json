@@ -1,8 +1,8 @@
 {
-  "name": "hamseda",
-  "version": "0.2.98",
+  "name": "ava",
+  "version": "0.3.0",
   "private": true,
-  "description": "Hamseda: a Discord-inspired voice client for TeamSpeak 3 (stage 2: Tauri shell + Rust core)",
+  "description": "Ava: a Discord-inspired voice client for TeamSpeak 3 (stage 2: Tauri shell + Rust core)",
   "workspaces": [
     "bridge",
     "app"

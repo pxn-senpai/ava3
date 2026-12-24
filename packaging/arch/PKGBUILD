@@ -7,11 +7,11 @@
 # Update: bump pkgver and sha256sums (run: updpkgsums), then makepkg again.
 
 pkgname=ava
-pkgver=0.2.99
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="ava - voice chat client for TeamSpeak servers"
 arch=('x86_64')
-url="https://github.com/pxn-senpai/hamseda"
+url="https://github.com/pxn-senpai/ava3"
 license=('custom')
 # AppImages need FUSE 2 to start. ALSA is used for sound.
 depends=('fuse2' 'alsa-lib')

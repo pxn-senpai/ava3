@@ -22,7 +22,7 @@ await p.waitForSelector('.welcome', { timeout: 15000 });
 const text = (await p.locator('.welcome-text').innerText()).replace(/\s+/g, ' ');
 check('welcome card shows on first connection', true, `"${text}"`);
 check('card names the server', text.includes('Demo'));
-const flagged = await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('hamseda.welcomed.')));
+const flagged = await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('ava.welcomed.')));
 check('first-time flag saved', flagged);
 await p.waitForTimeout(800);
 await p.hover('.welcome-glass');

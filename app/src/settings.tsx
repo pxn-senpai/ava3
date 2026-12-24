@@ -8,7 +8,9 @@ import type { Bindings } from './lib/keys';
 import { loadBackground } from './lib/background';
 import { invoke } from '@tauri-apps/api/core';
 import { customFamily, loadCustomFonts } from './lib/fonts';
-import { DEFAULT_SIGNAL_URL } from './lib/screenshare-store';
+
+// Relay address default for screen sharing; a build can also carry one.
+const DEFAULT_SIGNAL_URL: string = (import.meta.env.VITE_SIGNAL_URL as string | undefined) ?? '';
 
 export type ThemeSetting = 'dark' | 'light' | 'system' | 'amoled' | 'ocean' | 'persian' | 'aurora' | 'sakura' | 'forest' | 'sunset' | 'cyber' | 'paper' | 'lavender' | 'mint' | 'peach' | 'mono' | 'ruby' | 'volt' | 'terminal' | 'ember' | 'royal' | 'glass' | 'liquid';
 /** Lines of icons inside the app: thin, normal (default) or bold. */
@@ -35,7 +37,7 @@ export function fontStack(v: UiFont): string {
 /** Reads the saved font; anything unknown falls back to Vazirmatn. */
 function readFont(): UiFont {
   try {
-    const raw = localStorage.getItem('hamseda.uiFont');
+    const raw = localStorage.getItem('ava.uiFont');
     if (raw && (BUILT_IN_FONTS as readonly string[]).includes(raw)) return raw as UiFont;
     if (raw && raw.startsWith('custom:') && raw.length > 7) return raw as UiFont;
   } catch {
@@ -227,83 +229,83 @@ function save(key: string, value: string) {
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => load('hamseda.lang', ['fa', 'en'], 'fa'));
+  const [lang, setLangState] = useState<Lang>(() => load('ava.lang', ['fa', 'en'], 'fa'));
   const [theme, setThemeState] = useState<ThemeSetting>(() =>
-    load('hamseda.theme', ['dark', 'light', 'system', 'amoled', 'ocean', 'persian', 'aurora', 'sakura', 'forest', 'sunset', 'cyber', 'paper', 'lavender', 'mint', 'peach', 'mono', 'ruby', 'volt', 'terminal', 'ember', 'royal', 'glass', 'liquid'], 'dark'),
+    load('ava.theme', ['dark', 'light', 'system', 'amoled', 'ocean', 'persian', 'aurora', 'sakura', 'forest', 'sunset', 'cyber', 'paper', 'lavender', 'mint', 'peach', 'mono', 'ruby', 'volt', 'terminal', 'ember', 'royal', 'glass', 'liquid'], 'dark'),
   );
   const [status, setStatusState] = useState<UserStatus>(() =>
-    load('hamseda.status', ['online', 'idle', 'dnd', 'invisible'], 'online'),
+    load('ava.status', ['online', 'idle', 'dnd', 'invisible'], 'online'),
   );
   const [transmit, setTransmitState] = useState<TransmitSetting>(() =>
-    load('hamseda.transmit', ['voice', 'ptt'], 'voice'),
+    load('ava.transmit', ['voice', 'ptt'], 'voice'),
   );
-  const [sounds, setSoundsState] = useState(() => load('hamseda.sounds', ['on', 'off'], 'on') === 'on');
-  const [botNames, setBotNamesState] = useState<string[]>(() => loadList('hamseda.botNames'));
-  const [audioInput, setAudioInputState] = useState(() => loadText('hamseda.audioInput'));
-  const [audioOutput, setAudioOutputState] = useState(() => loadText('hamseda.audioOutput'));
+  const [sounds, setSoundsState] = useState(() => load('ava.sounds', ['on', 'off'], 'on') === 'on');
+  const [botNames, setBotNamesState] = useState<string[]>(() => loadList('ava.botNames'));
+  const [audioInput, setAudioInputState] = useState(() => loadText('ava.audioInput'));
+  const [audioOutput, setAudioOutputState] = useState(() => loadText('ava.audioOutput'));
   const [voiceThreshold, setVoiceThresholdState] = useState(() =>
-    loadNumber('hamseda.voiceThreshold', VOICE_THRESHOLD_MIN, VOICE_THRESHOLD_MAX, VOICE_THRESHOLD_DEFAULT),
+    loadNumber('ava.voiceThreshold', VOICE_THRESHOLD_MIN, VOICE_THRESHOLD_MAX, VOICE_THRESHOLD_DEFAULT),
   );
   const [micGain, setMicGainState] = useState(() =>
-    loadNumber('hamseda.micGain', 0, MIC_GAIN_MAX_PERCENT, MIC_GAIN_DEFAULT),
+    loadNumber('ava.micGain', 0, MIC_GAIN_MAX_PERCENT, MIC_GAIN_DEFAULT),
   );
   const [noiseSuppression, setNoiseSuppressionState] = useState(
-    () => load('hamseda.noiseSuppression', ['on', 'off'], 'off') === 'on',
+    () => load('ava.noiseSuppression', ['on', 'off'], 'off') === 'on',
   );
   const [echoCancel, setEchoCancelState] = useState(
-    () => load('hamseda.echoCancel', ['on', 'off'], 'off') === 'on',
+    () => load('ava.echoCancel', ['on', 'off'], 'off') === 'on',
   );
   const [micHighPass, setMicHighPassState] = useState(
-    () => load('hamseda.micHighPass', ['on', 'off'], 'on') === 'on',
+    () => load('ava.micHighPass', ['on', 'off'], 'on') === 'on',
   );
   const [noiseAmount, setNoiseAmountState] = useState(() =>
-    loadNumber('hamseda.noiseAmount', 0, 100, 100),
+    loadNumber('ava.noiseAmount', 0, 100, 100),
   );
   const [speakerVolume, setSpeakerVolumeState] = useState(() =>
-    loadNumber('hamseda.speakerVolume', 0, 200, 100),
+    loadNumber('ava.speakerVolume', 0, 200, 100),
   );
   const [soundVolume, setSoundVolumeState] = useState(() =>
-    loadNumber('hamseda.soundVolume', 0, 100, 100),
+    loadNumber('ava.soundVolume', 0, 100, 100),
   );
   const [speakerLimiter, setSpeakerLimiterState] = useState(
-    () => load('hamseda.speakerLimiter', ['on', 'off'], 'off') === 'on',
+    () => load('ava.speakerLimiter', ['on', 'off'], 'off') === 'on',
   );
   const [bindings, setBindingsState] = useState<Bindings>(() => {
     try {
-      return parseBindings(localStorage.getItem('hamseda.keys'));
+      return parseBindings(localStorage.getItem('ava.keys'));
     } catch {
       return DEFAULT_BINDINGS;
     }
   });
   const [channelNotify, setChannelNotifyState] = useState<ChannelNotifySetting>(() =>
-    load('hamseda.channelNotify', ['mentions', 'all'], 'mentions'),
+    load('ava.channelNotify', ['mentions', 'all'], 'mentions'),
   );
-  const [notifyJoin, setNotifyJoinState] = useState(() => load('hamseda.notifyJoin', ['on', 'off'], 'off') === 'on');
-  const [notifyLeave, setNotifyLeaveState] = useState(() => load('hamseda.notifyLeave', ['on', 'off'], 'off') === 'on');
-  const [chatLog, setChatLogState] = useState(() => load('hamseda.chatLog', ['on', 'off'], 'off') === 'on');
-  const [debugLog, setDebugLogState] = useState(() => load('hamseda.debugLog', ['on', 'off'], 'off') === 'on');
-  const [logMaxMb, setLogMaxMbState] = useState(() => loadNumber('hamseda.logMaxMb', 1, 500, 20));
-  const [autostart, setAutostartState] = useState(() => load('hamseda.autostart', ['on', 'off'], 'off') === 'on');
-  const [closeToTray, setCloseToTrayState] = useState(() => load('hamseda.closeToTray', ['on', 'off'], 'off') === 'on');
-  const [autoLockMin, setAutoLockMinState] = useState(() => loadNumber('hamseda.autoLockMin', 0, 1440, 15));
+  const [notifyJoin, setNotifyJoinState] = useState(() => load('ava.notifyJoin', ['on', 'off'], 'off') === 'on');
+  const [notifyLeave, setNotifyLeaveState] = useState(() => load('ava.notifyLeave', ['on', 'off'], 'off') === 'on');
+  const [chatLog, setChatLogState] = useState(() => load('ava.chatLog', ['on', 'off'], 'off') === 'on');
+  const [debugLog, setDebugLogState] = useState(() => load('ava.debugLog', ['on', 'off'], 'off') === 'on');
+  const [logMaxMb, setLogMaxMbState] = useState(() => loadNumber('ava.logMaxMb', 1, 500, 20));
+  const [autostart, setAutostartState] = useState(() => load('ava.autostart', ['on', 'off'], 'off') === 'on');
+  const [closeToTray, setCloseToTrayState] = useState(() => load('ava.closeToTray', ['on', 'off'], 'off') === 'on');
+  const [autoLockMin, setAutoLockMinState] = useState(() => loadNumber('ava.autoLockMin', 0, 1440, 15));
   const [bgUrl, setBgUrlState] = useState<string | null>(null);
-  const [bgDim, setBgDimState] = useState(() => loadNumber('hamseda.bgDim', 0, 90, 30));
-  const [bgBlur, setBgBlurState] = useState(() => loadNumber('hamseda.bgBlur', 0, 20, 6));
-  const [bgSame, setBgSameState] = useState(() => load('hamseda.bgSame', ['on', 'off'], 'on') === 'on');
+  const [bgDim, setBgDimState] = useState(() => loadNumber('ava.bgDim', 0, 90, 30));
+  const [bgBlur, setBgBlurState] = useState(() => loadNumber('ava.bgBlur', 0, 20, 6));
+  const [bgSame, setBgSameState] = useState(() => load('ava.bgSame', ['on', 'off'], 'on') === 'on');
   const [bgServerUrl, setBgServerUrlState] = useState<string | null>(null);
-  const [bgServerDim, setBgServerDimState] = useState(() => loadNumber('hamseda.bgServerDim', 0, 90, 30));
-  const [bgServerBlur, setBgServerBlurState] = useState(() => loadNumber('hamseda.bgServerBlur', 0, 20, 6));
+  const [bgServerDim, setBgServerDimState] = useState(() => loadNumber('ava.bgServerDim', 0, 90, 30));
+  const [bgServerBlur, setBgServerBlurState] = useState(() => loadNumber('ava.bgServerBlur', 0, 20, 6));
   const [bgScope, setBgScopeState] = useState<'home' | 'server'>('home');
   const [iconStyle, setIconStyleState] = useState<IconStyle>(() =>
-    load('hamseda.iconStyle', ['thin', 'normal', 'bold'], 'normal'));
+    load('ava.iconStyle', ['thin', 'normal', 'bold'], 'normal'));
   const [uiFont, setUiFontState] = useState<UiFont>(() => readFont());
   const [uiSize, setUiSizeState] = useState<UiSize>(() =>
-    load('hamseda.uiSize', ['small', 'medium', 'large'], 'medium'));
+    load('ava.uiSize', ['small', 'medium', 'large'], 'medium'));
   const [trayStyle, setTrayStyleState] = useState<TrayStyle>(() =>
-    load('hamseda.trayStyle', ['blue', 'gold', 'green', 'pink'], 'blue'));
-  const [glassBlur, setGlassBlurState] = useState(() => loadNumber('hamseda.glassBlur', 0, 40, 16));
-  const [glassOpacity, setGlassOpacityState] = useState(() => loadNumber('hamseda.glassOpacity', 20, 160, 100));
-  const [shareRelay, setShareRelayState] = useState(() => loadText('hamseda.shareRelay') || DEFAULT_SIGNAL_URL);
+    load('ava.trayStyle', ['blue', 'gold', 'green', 'pink'], 'blue'));
+  const [glassBlur, setGlassBlurState] = useState(() => loadNumber('ava.glassBlur', 0, 40, 16));
+  const [glassOpacity, setGlassOpacityState] = useState(() => loadNumber('ava.glassOpacity', 20, 160, 100));
+  const [shareRelay, setShareRelayState] = useState(() => loadText('ava.shareRelay') || DEFAULT_SIGNAL_URL);
   useEffect(() => {
     void loadBackground('home').then(setBgUrlState);
     void loadBackground('server').then(setBgServerUrlState);
@@ -364,7 +366,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     });
   }, [trayStyle]);
   const [desktopNotify, setDesktopNotifyState] = useState(
-    () => load('hamseda.desktopNotify', ['on', 'off'], 'off') === 'on',
+    () => load('ava.desktopNotify', ['on', 'off'], 'off') === 'on',
   );
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia('(prefers-color-scheme: dark)').matches,
@@ -382,7 +384,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const el = document.documentElement;
     el.lang = lang;
     el.dir = lang === 'fa' ? 'rtl' : 'ltr';
-    document.title = lang === 'fa' ? 'اوا | ava' : 'ava';
+    document.title = lang === 'fa' ? 'اوا ۳ | ava 3' : 'ava 3';
   }, [lang]);
 
   useEffect(() => {
@@ -392,200 +394,200 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    save('hamseda.lang', l);
+    save('ava.lang', l);
   }, []);
   const setTheme = useCallback((t: ThemeSetting) => {
     setThemeState(t);
-    save('hamseda.theme', t);
+    save('ava.theme', t);
   }, []);
   const setStatus = useCallback((s: UserStatus) => {
     setStatusState(s);
-    save('hamseda.status', s);
+    save('ava.status', s);
   }, []);
   const setTransmit = useCallback((m: TransmitSetting) => {
     setTransmitState(m);
-    save('hamseda.transmit', m);
+    save('ava.transmit', m);
   }, []);
   const setSounds = useCallback((on: boolean) => {
     setSoundsState(on);
     setSoundsEnabled(on);
-    save('hamseda.sounds', on ? 'on' : 'off');
+    save('ava.sounds', on ? 'on' : 'off');
   }, []);
   useEffect(() => setSoundsEnabled(sounds), [sounds]);
   useEffect(() => setSoundsVolume(soundVolume / 100), [soundVolume]);
   const setBotNames = useCallback((names: string[]) => {
     setBotNamesState(names);
-    save('hamseda.botNames', JSON.stringify(names));
+    save('ava.botNames', JSON.stringify(names));
   }, []);
   const setAudioInput = useCallback((name: string) => {
     setAudioInputState(name);
-    save('hamseda.audioInput', name);
+    save('ava.audioInput', name);
   }, []);
   const setAudioOutput = useCallback((name: string) => {
     setAudioOutputState(name);
-    save('hamseda.audioOutput', name);
+    save('ava.audioOutput', name);
   }, []);
 
   const setVoiceThreshold = useCallback((db: number) => {
     const v = Math.min(VOICE_THRESHOLD_MAX, Math.max(VOICE_THRESHOLD_MIN, Math.round(db)));
     setVoiceThresholdState(v);
-    save('hamseda.voiceThreshold', String(v));
+    save('ava.voiceThreshold', String(v));
   }, []);
   const setMicGain = useCallback((percent: number) => {
     const v = Math.min(MIC_GAIN_MAX_PERCENT, Math.max(0, Math.round(percent)));
     setMicGainState(v);
-    save('hamseda.micGain', String(v));
+    save('ava.micGain', String(v));
   }, []);
   const setNoiseSuppression = useCallback((on: boolean) => {
     setNoiseSuppressionState(on);
-    save('hamseda.noiseSuppression', on ? 'on' : 'off');
+    save('ava.noiseSuppression', on ? 'on' : 'off');
   }, []);
   const setEchoCancel = useCallback((on: boolean) => {
     setEchoCancelState(on);
-    save('hamseda.echoCancel', on ? 'on' : 'off');
+    save('ava.echoCancel', on ? 'on' : 'off');
   }, []);
   const setMicHighPass = useCallback((on: boolean) => {
     setMicHighPassState(on);
-    save('hamseda.micHighPass', on ? 'on' : 'off');
+    save('ava.micHighPass', on ? 'on' : 'off');
   }, []);
   const setNoiseAmount = useCallback((percent: number) => {
     const v = Math.min(100, Math.max(0, Math.round(percent)));
     setNoiseAmountState(v);
-    save('hamseda.noiseAmount', String(v));
+    save('ava.noiseAmount', String(v));
   }, []);
   const setSoundVolume = useCallback((percent: number) => {
     const v = Math.min(100, Math.max(0, Math.round(percent)));
     setSoundVolumeState(v);
-    save('hamseda.soundVolume', String(v));
+    save('ava.soundVolume', String(v));
   }, []);
   const setSpeakerLimiter = useCallback((on: boolean) => {
     setSpeakerLimiterState(on);
-    save('hamseda.speakerLimiter', on ? 'on' : 'off');
+    save('ava.speakerLimiter', on ? 'on' : 'off');
   }, []);
   const setSpeakerVolume = useCallback((percent: number) => {
     const v = Math.min(200, Math.max(0, Math.round(percent)));
     setSpeakerVolumeState(v);
-    save('hamseda.speakerVolume', String(v));
+    save('ava.speakerVolume', String(v));
   }, []);
   const setBindings = useCallback((next: Bindings) => {
     setBindingsState(next);
-    save('hamseda.keys', JSON.stringify(next));
+    save('ava.keys', JSON.stringify(next));
   }, []);
   const setChannelNotify = useCallback((v: ChannelNotifySetting) => {
     setChannelNotifyState(v);
-    save('hamseda.channelNotify', v);
+    save('ava.channelNotify', v);
   }, []);
   const setNotifyJoin = useCallback((on: boolean) => {
     setNotifyJoinState(on);
-    save('hamseda.notifyJoin', on ? 'on' : 'off');
+    save('ava.notifyJoin', on ? 'on' : 'off');
   }, []);
   const setNotifyLeave = useCallback((on: boolean) => {
     setNotifyLeaveState(on);
-    save('hamseda.notifyLeave', on ? 'on' : 'off');
+    save('ava.notifyLeave', on ? 'on' : 'off');
   }, []);
   const setChatLog = useCallback((on: boolean) => {
     setChatLogState(on);
-    save('hamseda.chatLog', on ? 'on' : 'off');
+    save('ava.chatLog', on ? 'on' : 'off');
   }, []);
   const setDebugLog = useCallback((on: boolean) => {
     setDebugLogState(on);
-    save('hamseda.debugLog', on ? 'on' : 'off');
+    save('ava.debugLog', on ? 'on' : 'off');
   }, []);
   const setLogMaxMb = useCallback((mb: number) => {
     const v = Math.min(500, Math.max(1, Math.round(mb)));
     setLogMaxMbState(v);
-    save('hamseda.logMaxMb', String(v));
+    save('ava.logMaxMb', String(v));
   }, []);
   const setAutostart = useCallback((on: boolean) => {
     setAutostartState(on);
-    save('hamseda.autostart', on ? 'on' : 'off');
+    save('ava.autostart', on ? 'on' : 'off');
   }, []);
   const setBgUrl = useCallback((url: string | null) => setBgUrlState(url), []);
   const setBgDim = useCallback((v: number) => {
     const n = Math.min(90, Math.max(0, Math.round(v)));
     setBgDimState(n);
-    save('hamseda.bgDim', String(n));
+    save('ava.bgDim', String(n));
   }, []);
   const setBgBlur = useCallback((v: number) => {
     const n = Math.min(20, Math.max(0, Math.round(v)));
     setBgBlurState(n);
-    save('hamseda.bgBlur', String(n));
+    save('ava.bgBlur', String(n));
   }, []);
   const setBgServerUrl = useCallback((url: string | null) => setBgServerUrlState(url), []);
   const setBgServerDim = useCallback((v: number) => {
     const n = Math.min(90, Math.max(0, Math.round(v)));
     setBgServerDimState(n);
-    save('hamseda.bgServerDim', String(n));
+    save('ava.bgServerDim', String(n));
   }, []);
   const setBgServerBlur = useCallback((v: number) => {
     const n = Math.min(20, Math.max(0, Math.round(v)));
     setBgServerBlurState(n);
-    save('hamseda.bgServerBlur', String(n));
+    save('ava.bgServerBlur', String(n));
   }, []);
   const setBgSame = useCallback((on: boolean) => {
     setBgSameState(on);
-    save('hamseda.bgSame', on ? 'on' : 'off');
+    save('ava.bgSame', on ? 'on' : 'off');
   }, []);
   const setBgScope = useCallback((scope: 'home' | 'server') => setBgScopeState(scope), []);
   const setIconStyle = useCallback((v: IconStyle) => {
     setIconStyleState(v);
-    save('hamseda.iconStyle', v);
+    save('ava.iconStyle', v);
   }, []);
   const setUiFont = useCallback((v: UiFont) => {
     setUiFontState(v);
-    save('hamseda.uiFont', v);
+    save('ava.uiFont', v);
   }, []);
   const setUiSize = useCallback((v: UiSize) => {
     setUiSizeState(v);
-    save('hamseda.uiSize', v);
+    save('ava.uiSize', v);
   }, []);
   const setTrayStyle = useCallback((v: TrayStyle) => {
     setTrayStyleState(v);
-    save('hamseda.trayStyle', v);
+    save('ava.trayStyle', v);
   }, []);
   const setGlassBlur = useCallback((v: number) => {
     const n = Math.min(40, Math.max(0, Math.round(v)));
     setGlassBlurState(n);
-    save('hamseda.glassBlur', String(n));
+    save('ava.glassBlur', String(n));
   }, []);
   const setGlassOpacity = useCallback((v: number) => {
     const n = Math.min(160, Math.max(20, Math.round(v)));
     setGlassOpacityState(n);
-    save('hamseda.glassOpacity', String(n));
+    save('ava.glassOpacity', String(n));
   }, []);
   const setShareRelay = useCallback((v: string) => {
     const url = v.trim().replace(/\/+$/, '');
     setShareRelayState(url);
-    save('hamseda.shareRelay', url);
+    save('ava.shareRelay', url);
   }, []);
   const setAutoLockMin = useCallback((min: number) => {
     const v = Math.min(1440, Math.max(0, Math.round(min)));
     setAutoLockMinState(v);
-    save('hamseda.autoLockMin', String(v));
+    save('ava.autoLockMin', String(v));
   }, []);
   const setCloseToTray = useCallback((on: boolean) => {
     setCloseToTrayState(on);
-    save('hamseda.closeToTray', on ? 'on' : 'off');
+    save('ava.closeToTray', on ? 'on' : 'off');
   }, []);
   const setDesktopNotify = useCallback((on: boolean) => {
     setDesktopNotifyState(on);
-    save('hamseda.desktopNotify', on ? 'on' : 'off');
+    save('ava.desktopNotify', on ? 'on' : 'off');
   }, []);
 
   // Only settings keys are removed. Bookmarks, private chats and the profile stay.
   const resetSettings = useCallback(() => {
     const keys = [
-      'hamseda.lang', 'hamseda.theme', 'hamseda.status', 'hamseda.transmit', 'hamseda.sounds',
-      'hamseda.botNames', 'hamseda.audioInput', 'hamseda.audioOutput', 'hamseda.desktopNotify',
-      'hamseda.voiceThreshold', 'hamseda.micGain', 'hamseda.noiseSuppression', 'hamseda.echoCancel', 'hamseda.keys',
-      'hamseda.micHighPass', 'hamseda.noiseAmount', 'hamseda.speakerVolume',
-      'hamseda.soundVolume', 'hamseda.speakerLimiter',
-      'hamseda.channelNotify', 'hamseda.notifyJoin', 'hamseda.notifyLeave', 'hamseda.chatLog',
-      'hamseda.debugLog', 'hamseda.logMaxMb', 'hamseda.autostart', 'hamseda.closeToTray',
-      'hamseda.autoLockMin', 'hamseda.bgDim', 'hamseda.bgBlur',
-      'hamseda.bgSame', 'hamseda.bgServerDim', 'hamseda.bgServerBlur',
-      'hamseda.iconStyle', 'hamseda.uiFont', 'hamseda.uiSize', 'hamseda.trayStyle',
-      'hamseda.glassBlur', 'hamseda.glassOpacity', 'hamseda.shareRelay',
+      'ava.lang', 'ava.theme', 'ava.status', 'ava.transmit', 'ava.sounds',
+      'ava.botNames', 'ava.audioInput', 'ava.audioOutput', 'ava.desktopNotify',
+      'ava.voiceThreshold', 'ava.micGain', 'ava.noiseSuppression', 'ava.echoCancel', 'ava.keys',
+      'ava.micHighPass', 'ava.noiseAmount', 'ava.speakerVolume',
+      'ava.soundVolume', 'ava.speakerLimiter',
+      'ava.channelNotify', 'ava.notifyJoin', 'ava.notifyLeave', 'ava.chatLog',
+      'ava.debugLog', 'ava.logMaxMb', 'ava.autostart', 'ava.closeToTray',
+      'ava.autoLockMin', 'ava.bgDim', 'ava.bgBlur',
+      'ava.bgSame', 'ava.bgServerDim', 'ava.bgServerBlur',
+      'ava.iconStyle', 'ava.uiFont', 'ava.uiSize', 'ava.trayStyle',
+      'ava.glassBlur', 'ava.glassOpacity', 'ava.shareRelay',
     ];
     try {
       keys.forEach((k) => localStorage.removeItem(k));

@@ -1,6 +1,6 @@
 //! Runs the ServerQuery client against a small fake server that speaks the same text protocol.
 
-use hamseda_core::query;
+use ava_core::query;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 

@@ -2,7 +2,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use hamseda_core::query;
+use ava_core::query;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 

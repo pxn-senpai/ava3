@@ -1,4 +1,4 @@
-# اوا ۳ (ava 3)
+# اوا (ava)
 
 کلاینت دسکتاپ برای **TeamSpeak 3** و **TeamSpeak 6** (با سازگاری TS3)، با ظاهری شبیه دیسکورد و رابط کامل فارسی (راست‌به‌چپ).
 
@@ -12,13 +12,20 @@
 
 ## دانلود و نصب
 
-| سیستم | فایل | نکته |
+| سیستم | فایل | نصب |
 |---|---|---|
-| ویندوز | `ava_<نسخه>_x64-setup.exe` | نصب‌کننده‌ی معمولی |
-| لینوکس (AppImage) | `ava_<نسخه>_amd64.AppImage` | اجرایی کن و باز کن. برای اجرا به FUSE 2 نیاز است |
-| Arch / Omarchi | `packaging/arch/PKGBUILD` | با `makepkg -si` نصب می‌شود (همان AppImage رسمی) |
+| ویندوز (۶۴ بیتی) | `ava_<نسخه>_x64-setup.exe` | اجرا کن و مراحل نصب را برو |
+| لینوکس (AppImage) | `ava_<نسخه>_amd64.AppImage` | `chmod +x ava_*.AppImage && ./ava_*.AppImage` (به `fuse2` نیاز دارد) |
+| Debian / Ubuntu | `ava_<نسخه>_amd64.deb` | `sudo apt install ./ava_*.deb` |
+| Fedora / RPM | `ava-<نسخه>-1.x86_64.rpm` | `sudo dnf install ./ava-*.rpm` |
+| مک — Apple Silicon | `ava_<نسخه>_aarch64.dmg` | dmg را باز کن و ava را به Applications بکش |
+| مک — Intel | `ava_<نسخه>_x64.dmg` | مثل بالا |
+| Arch / Omarchi | `packaging/arch/PKGBUILD` | `cd packaging/arch && makepkg -si` (همان AppImage رسمی) |
 
-همه‌ی فایل‌ها در صفحه‌ی **Releases** هستند. نسخه‌ی نصب‌شده خودش از تنظیمات → به‌روزرسانی آپدیت می‌شود.
+همه‌ی فایل‌ها در صفحه‌ی **Releases** هستند و با هر نسخه‌ی جدید خودکار ساخته می‌شوند.
+
+- **مک:** برنامه با امضای تجاری اپل منتشر نمی‌شود؛ بار اول روی ava کلیک راست کن و **Open** را بزن.
+- **به‌روزرسانی:** در ویندوز، مک و AppImage از **تنظیمات ← درباره ← بررسی به‌روزرسانی** نسخه‌ی جدید را بگیر و نصب کن؛ برنامه امضای فایل را بررسی می‌کند و خودش را دوباره باز می‌کند. کاربران deb و rpm نسخه‌ی جدید را از همان صفحه‌ی Releases نصب کنند.
 
 ### نکته‌ی Wayland (Hyprland و مانند آن)
 
@@ -63,6 +70,7 @@
 |---|---|
 | اتصال به TeamSpeak 3 | ✅ روی سرور واقعی (3.13.7) در CI تست شده |
 | اتصال به TeamSpeak 6 | ⚠️ از مسیر TS3 می‌رود، روی سرور TS6 واقعی هنوز تست نشده |
+| پیاده‌سازی خودمان از پروتکل TS6 (`core/ts6`) — هندشیک زنده و کانال فرمان روی سرور واقعی beta15.1 تست شد | 🚧 شروع شد: بسته‌ها، رمزنگاری، فرمان‌ها و هویت آماده و تست شده؛ هندشیک و اتصال زنده هنوز وصل نشده |
 | صدا | ⚠️ فقط تست واحد؛ روی دستگاه واقعی و لینوکس (ALSA/PipeWire) کامل تست نشده |
 | مدیریت کاربران، بن، کانال، ServerQuery | ⚠️ روی سرور واقعی هنوز تست نشده |
 | پنل ادمین روی TeamSpeak 6 (WebQuery) | ✅ روی سرور واقعی 6.0.0-beta15.1 تست شد |
@@ -106,22 +114,29 @@ sudo apt install libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchel
 ### ساخت نصب‌کننده
 
 ```bash
-npm run desktop:build   # خروجی: src-tauri\target\release\bundle\nsis\
+npm run desktop:build                              # ویندوز: نصب‌کننده NSIS در src-tauri\target\release\bundle\nsis\
+npx tauri build --bundles appimage,deb,rpm         # لینوکس: AppImage و deb و rpm
+npx tauri build --target aarch64-apple-darwin --bundles dmg,app   # مک
 ```
 
-از تب **Actions** هم می‌توان فایل `hamseda-windows` را بدون نصب دانلود کرد.
+برای انتشار نسخه‌ی جدید، نسخه را در `package.json`، `app/package.json`، `src-tauri/Cargo.toml` و `src-tauri/tauri.conf.json` یکی کن، کامیت کن و ورک‌فلو **Release** را با برچسب همان نسخه (مثلاً `v0.3.0`) اجرا کن یا برچسب را push کن. ورک‌فلو هر شش فایل نصب را می‌سازد، فایل‌های به‌روزرسانی را امضا می‌کند و `latest.json` را می‌سازد. فقط دو راز مخزن لازم است: `TAURI_SIGNING_PRIVATE_KEY` و (در صورت داشتن رمز) `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+
+از تب **Actions** هم می‌توان فایل `ava-windows` را بدون نصب دانلود کرد.
 
 ### تست هسته و اتصال
 
 ```bash
 cd core
 cargo test
-cargo run --bin hamseda-probe -- <آدرس> <پورت> <نام> [رمز]
+cargo run --bin ava-probe -- <آدرس> <پورت> <نام> [رمز]
+
+cd core/ts6   # پیاده‌سازی خودمان از پروتکل TS6 (بدون کتابخانه‌ی TeamSpeak)
+cargo test
 ```
 
 ### انتشار نسخه‌ی جدید
 
-1. شماره‌ی نسخه را در `app/package.json`، `src-tauri/tauri.conf.json`، `src-tauri/Cargo.toml` و `src-tauri/Cargo.lock` (خط `hamseda-app`) بالا ببر.
+1. شماره‌ی نسخه را در `app/package.json`، `src-tauri/tauri.conf.json`، `src-tauri/Cargo.toml` و `src-tauri/Cargo.lock` (خط `ava-app`) بالا ببر.
 2. یادداشت نسخه را در بالای `app/src/lib/changelog.ts` (فارسی و انگلیسی) اضافه کن.
 3. روی `main` push کن.
 4. workflow **Release** را با برچسب `v<نسخه>` اجرا کن (push برچسب یا تب Actions).
@@ -137,6 +152,7 @@ cargo run --bin hamseda-probe -- <آدرس> <پورت> <نام> [رمز]
 
 ```text
 core/        هسته‌ی Rust: اتصال (tsclientlib)، صدا (cpal + Opus)، پروتکل، ServerQuery
+core/ts6/    پیاده‌سازی خودمان از پروتکل کلاینت TS6: بسته‌های UDP، رمزنگاری، فرمان‌ها، هویت
 src-tauri/   پوسته‌ی Tauri: فرمان‌ها، تری، کلید PTT، سوکت PTT برای Wayland
 app/         رابط React + TypeScript + Vite (فارسی و انگلیسی، RTL)
 bridge/      پل Node.js و داده‌ی نمونه برای نسخه‌ی مرورگر

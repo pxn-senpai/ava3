@@ -1,5 +1,6 @@
 // Demo mode: fake servers so you can try the UI without any TeamSpeak server.
 // Everything here is invented data. It also simulates people talking and chatting.
+import { NIGHT_CLUB } from './demo-nightclub.mjs';
 
 const DATASETS = [
   {
@@ -70,7 +71,9 @@ const SELF_ID = 1;
 
 export function createDemoSession(opts, send) {
   const { connId } = opts;
-  const dataset = DATASETS[Math.abs(hash(opts.address)) % DATASETS.length];
+  const dataset = /night-club/i.test(opts.address)
+    ? NIGHT_CLUB
+    : DATASETS[Math.abs(hash(opts.address)) % DATASETS.length];
   const timers = new Set();
   let closed = false;
   let nextMessageId = 1;
@@ -89,7 +92,8 @@ export function createDemoSession(opts, send) {
     channels: dataset.channels.map((c) => ({ ...c })),
     clients: dataset.clients.map((c) => ({ ...c, talking: false })),
   };
-  const firstRoom = state.channels.find((c) => !c.isSpacer && c.parentId === 0);
+  const firstRoom =
+    state.channels.find((c) => c.id === dataset.homeChannelId) ?? state.channels.find((c) => !c.isSpacer);
   const self = {
     id: SELF_ID,
     channelId: firstRoom.id,

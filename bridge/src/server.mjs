@@ -1,4 +1,4 @@
-// Hamseda bridge, stage 1.
+// Ava bridge, stage 1.
 //
 // The UI (browser) cannot talk to TeamSpeak directly, so it talks to this small
 // program over a WebSocket using the JSON messages described in docs/protocol.md.

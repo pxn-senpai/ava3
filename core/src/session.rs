@@ -267,6 +267,8 @@ async fn run(
 	// The server group list is asked for once per connection, and again when the book shows
 	// a rank id we do not know yet (a group made after we connected).
 	let mut groups_asked_at: Option<std::time::Instant> = None;
+	// The return code of our servergrouplist request. Its refusal is expected and not shown.
+	let mut group_list_handle: Option<u16> = None;
 	let mut speakers = Speakers::default();
 	let mut speak_tick = tokio::time::interval(SPEAK_TICK);
 	// File list entries arriving for the folder we asked about; sent to the UI at the end.
@@ -284,6 +286,11 @@ async fn run(
 					Some(Ok(StreamItem::BookEvents(_))) => Step::Book,
 					Some(Ok(StreamItem::MessageEvent(msg))) => Step::Message(msg),
 					Some(Ok(StreamItem::RawCommand(name, args))) => Step::StreamCommand(name, args),
+					Some(Ok(StreamItem::MessageResult(handle, Err(_))))
+						if group_list_handle == Some(handle.0) =>
+					{
+						Step::Other
+					}
 					Some(Ok(StreamItem::MessageResult(_, Err(err)))) => Step::CommandError(err.to_string()),
 					Some(Ok(StreamItem::Audio(packet))) => Step::Audio(packet),
 					Some(Ok(StreamItem::FileDownload(handle, result))) => Step::Download(handle, result),
@@ -307,7 +314,7 @@ async fn run(
 				if groups_asked_at.is_none() {
 					// The library does not ask for the group list on its own on every server. Without
 					// it the book has no group names, rank order or icon ids, so no ranks show.
-					request_group_list(&mut con);
+					group_list_handle = request_group_list(&mut con);
 					groups_asked_at = Some(std::time::Instant::now());
 				}
 				if !connected {
@@ -331,7 +338,7 @@ async fn run(
 					.iter()
 					.any(|c| !c.is_query && c.group_ids.iter().any(|g| !known.contains(g)));
 				if unknown && groups_asked_at.is_some_and(|t| t.elapsed() >= GROUP_REFRESH) {
-					request_group_list(&mut con);
+					group_list_handle = request_group_list(&mut con);
 					groups_asked_at = Some(std::time::Instant::now());
 				}
 				let _ = events.send(Event::Snapshot {
@@ -947,9 +954,9 @@ fn queue_avatars(
 
 /// Asks the server for its full server group list, so the book gets the name, rank order
 /// and icon id of every group. A refusal needs no message: the screen then has no ranks.
-fn request_group_list(con: &mut Connection) {
+fn request_group_list(con: &mut Connection) -> Option<u16> {
 	let packet = OutCommand::new(Direction::C2S, Flags::empty(), PacketType::Command, "servergrouplist");
-	let _ = packet.send_with_result(con);
+	packet.send_with_result(con).ok().map(|h| h.0)
 }
 
 /// Fills the queue with the picture of every visible group that has one.
@@ -1194,7 +1201,7 @@ mod file_tests {
 
 	#[test]
 	fn free_path_adds_a_number_when_taken() {
-		let dir = std::env::temp_dir().join(format!("hamseda-free-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("ava-free-{}", std::process::id()));
 		std::fs::create_dir_all(&dir).unwrap();
 		let first = free_path(&dir, "a.txt");
 		assert_eq!(first, dir.join("a.txt"));

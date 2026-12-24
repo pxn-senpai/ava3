@@ -32,7 +32,7 @@ mod tests {
 
 	#[test]
 	fn same_file_gives_the_same_identity() {
-		let dir = std::env::temp_dir().join(format!("hamseda-id-test-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("ava-id-test-{}", std::process::id()));
 		let path = dir.join("id.json");
 		let _ = std::fs::remove_file(&path);
 		let first = load_or_create(&path).unwrap();

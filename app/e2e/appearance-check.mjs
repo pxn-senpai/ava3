@@ -38,7 +38,7 @@ const iconWidth = await p.evaluate(() => {
   return svg ? getComputedStyle(svg).strokeWidth : 'none';
 });
 check('line icons really get the bold stroke', parseFloat(iconWidth) === 2.75, `computed=${iconWidth}`);
-check('icon style is saved', (await p.evaluate(() => localStorage.getItem('hamseda.iconStyle'))) === 'bold');
+check('icon style is saved', (await p.evaluate(() => localStorage.getItem('ava.iconStyle'))) === 'bold');
 await iconGroup.locator('button').nth(0).click(); // thin
 await p.waitForTimeout(80);
 check('thin icon style sets 1.25', (await p.evaluate(() => document.documentElement.style.getPropertyValue('--icon-stroke'))) === '1.25');
@@ -58,7 +58,7 @@ check('Noto Naskh sets the interface font', fontVar.includes('Noto Naskh Arabic'
 await fontGroup.locator('button:has-text("وزیرمتن")').click();
 await p.waitForTimeout(80);
 check('Vazirmatn is back as the default font', (await p.evaluate(() => document.documentElement.style.getPropertyValue('--font'))).includes('Vazirmatn'));
-check('font choice is saved', (await p.evaluate(() => localStorage.getItem('hamseda.uiFont'))) === 'vazir');
+check('font choice is saved', (await p.evaluate(() => localStorage.getItem('ava.uiFont'))) === 'vazir');
 
 // Text size
 const sizeGroup = p.locator('[aria-label="اندازه‌ی متن"], [aria-label="Text size"]');

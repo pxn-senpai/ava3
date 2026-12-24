@@ -1,7 +1,7 @@
-//! Hamseda desktop shell.
+//! Ava desktop shell.
 //!
 //! The React UI calls two commands (`connect_server`, `send_action`). Events from the
-//! Rust core are forwarded to the window as `hamseda://event`, with the JSON shapes in
+//! Rust core are forwarded to the window as `ava://event`, with the JSON shapes in
 //! `core/src/protocol.rs` (the same shapes the UI already uses from the Node bridge).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -10,9 +10,9 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 
-use hamseda_core::protocol::{Action, Event};
-use hamseda_core::session::{spawn_session, SessionHandle};
-use hamseda_core::vault::{self, BackupBundle, Choice, MasterKey};
+use ava_core::protocol::{Action, Event};
+use ava_core::session::{spawn_session, SessionHandle};
+use ava_core::vault::{self, BackupBundle, Choice, MasterKey};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
@@ -34,7 +34,7 @@ mod talk_key;
 mod overlay;
 
 /// Name of the event the UI listens to.
-const EVENT_NAME: &str = "hamseda://event";
+const EVENT_NAME: &str = "ava://event";
 
 #[derive(Default)]
 struct AppState {
@@ -214,21 +214,21 @@ struct QueryRequest {
 
 /// Runs one allowed ServerQuery command and returns its rows (the admin panel's read and unban calls).
 #[tauri::command]
-async fn query_run(req: QueryRequest) -> Result<Vec<hamseda_core::query::Row>, String> {
+async fn query_run(req: QueryRequest) -> Result<Vec<ava_core::query::Row>, String> {
 	let mut args: Vec<(String, String)> = req.args.into_iter().collect();
 	args.sort();
 	let result = if req.protocol.as_deref() == Some("web") {
-		hamseda_core::query::run_web(&req.host, req.port, &req.api_key, req.server_id, &req.command, &args).await
+		ava_core::query::run_web(&req.host, req.port, &req.api_key, req.server_id, &req.command, &args).await
 	} else {
-		hamseda_core::query::run(&req.host, req.port, &req.login, &req.password, req.server_id, &req.command, &args).await
+		ava_core::query::run(&req.host, req.port, &req.login, &req.password, req.server_id, &req.command, &args).await
 	};
 	result.map_err(|e| format!("{e:#}"))
 }
 
 /// Lists microphones and speakers for the settings screen.
 #[tauri::command]
-fn list_audio_devices() -> hamseda_core::audio::AudioDevices {
-	hamseda_core::audio::list_devices()
+fn list_audio_devices() -> ava_core::audio::AudioDevices {
+	ava_core::audio::list_devices()
 }
 
 /// Sends a UI action (join, chat, mute/deafen, disconnect) to a running session.
@@ -1089,7 +1089,7 @@ fn main() {
 			vault_reset_from_backup
 		])
 		.build(tauri::generate_context!())
-		.expect("error while building Hamseda")
+		.expect("error while building Ava")
 		.run(|app, event| {
 			// Quitting (window close, tray "Exit", system shutdown) must leave the servers properly,
 			// or each server keeps our client listed until its timeout.

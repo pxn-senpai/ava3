@@ -281,6 +281,10 @@ struct ConnectedConnection {
 	///
 	/// Afterwards we can directly return a `TcpStream` in the event stream.
 	filetransfers: Vec<future::BoxFuture<'static, StreamItem>>,
+	/// Commands that arrived before the initserver packet. They are handled right after the
+	/// connection is set up, so no channel list or client is lost when the server sends them
+	/// in the same burst as the initserver.
+	pending_commands: VecDeque<InCommandBuf>,
 }
 
 enum ConnectionState {
@@ -288,7 +292,13 @@ enum ConnectionState {
 	///
 	/// If the `bool` is `false`, the connection will abort on error. Otherwise it will try to
 	/// connect again on timeout.
-	Connecting(future::BoxFuture<'static, Result<(client::Client, data::Connection)>>, bool),
+	Connecting(
+		future::BoxFuture<
+			'static,
+			Result<(client::Client, data::Connection, Vec<InCommandBuf>)>,
+		>,
+		bool,
+	),
 	IdentityLevelIncreasing {
 		/// We get the improved identity here.
 		recv: oneshot::Receiver<Identity>,
@@ -446,7 +456,7 @@ impl Connection {
 	/// spam unnecessary packets if the internet or server is down.
 	async fn connect(
 		logger: Logger, options: ConnectOptions, is_reconnect: bool,
-	) -> Result<(client::Client, data::Connection)> {
+	) -> Result<(client::Client, data::Connection, Vec<InCommandBuf>)> {
 		if is_reconnect {
 			tokio::time::sleep(Duration::from_secs(10)).await;
 		}
@@ -479,7 +489,7 @@ impl Connection {
 
 	async fn connect_to(
 		logger: &Logger, options: &ConnectOptions, addr: SocketAddr,
-	) -> Result<(client::Client, data::Connection)> {
+	) -> Result<(client::Client, data::Connection, Vec<InCommandBuf>)> {
 		let counter = options.identity.as_ref().unwrap().counter();
 		let socket = Box::new(
 			UdpSocket::bind(options.local_address.unwrap_or_else(|| {
@@ -580,11 +590,13 @@ impl Connection {
 		}
 	}
 
-	async fn wait_initserver(
-		logger: &Logger, mut client: client::Client,
-	) -> Result<(client::Client, data::Connection)> {
-		// Wait until we received the initserver packet.
-		loop {
+	    async fn wait_initserver(
+        logger: &Logger, mut client: client::Client,
+    ) -> Result<(client::Client, data::Connection, Vec<InCommandBuf>)> {
+        // Wait until we received the initserver packet. Commands that arrive before it are
+        // saved and returned, so they can be handled once the connection exists.
+        let mut pending = Vec::new();
+        loop {
 			let cmd = client
 				.filter_commands(|_, cmd| Ok(Some(cmd)))
 				.await
@@ -619,11 +631,12 @@ impl Connection {
 					// Create connection
 					let data = data::Connection::new(public_key, &initserver);
 
-					return Ok((client, data));
+					return Ok((client, data, pending));
 				}
 				Ok(msg) => {
-					// TODO Save instead of drop
-					warn!(logger, "Expected initserver, dropping command"; "message" => ?msg);
+					warn!(logger, "Expected initserver, buffering command"; "message" => ?msg);
+					drop(msg);
+					pending.push(cmd);
 				}
 				Err(e) => {
 					warn!(logger, "Expected initserver, failed to parse command"; "error" => %e);
@@ -1170,9 +1183,10 @@ impl Connection {
 					}
 					Poll::Ready(Some(Err(e)))
 				}
-				Poll::Ready(Ok((client, book))) => {
+				Poll::Ready(Ok((client, book, pending))) => {
 					let con = ConnectedConnection {
 						client,
+						pending_commands: pending.into_iter().collect(),
 						cur_return_code: 0,
 						cur_filetransfer_id: 0,
 						subscribed: false,
@@ -1210,7 +1224,12 @@ impl Connection {
 				}
 			},
 			ConnectionState::Connected { con, book } => match loop {
-				match con.client.poll_next_unpin(cx) {
+				// Commands that arrived before the initserver packet go first.
+				let polled = match con.pending_commands.pop_front() {
+					Some(cmd) => Poll::Ready(Some(Ok(ProtoStreamItem::Command(cmd)))),
+					None => con.client.poll_next_unpin(cx),
+				};
+				match polled {
 					Poll::Pending => break Poll::Pending,
 					Poll::Ready(None) => break Poll::Ready(None),
 					Poll::Ready(Some(Err(e))) => {

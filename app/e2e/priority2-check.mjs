@@ -51,13 +51,13 @@ const stored = (p, key) => p.evaluate((k) => localStorage.getItem(k), key);
 
   await p.locator('button[role="radio"]:has-text("همه‌ی پیام‌ها")').click();
   await p.waitForTimeout(150);
-  check('channel notify saved as all', (await stored(p, 'hamseda.channelNotify')) === 'all');
+  check('channel notify saved as all', (await stored(p, 'ava.channelNotify')) === 'all');
 
   await p.locator('label.select-row:has-text("کسی وارد کانال من شد") input[type="checkbox"]').click();
   await p.locator('label.select-row:has-text("کسی از کانال من خارج شد") input[type="checkbox"]').click();
   await p.waitForTimeout(150);
-  check('join popup saved on', (await stored(p, 'hamseda.notifyJoin')) === 'on');
-  check('leave popup saved on', (await stored(p, 'hamseda.notifyLeave')) === 'on');
+  check('join popup saved on', (await stored(p, 'ava.notifyJoin')) === 'on');
+  check('leave popup saved on', (await stored(p, 'ava.notifyLeave')) === 'on');
 
   await p.reload();
   await p.waitForTimeout(1000);
@@ -101,10 +101,10 @@ const stored = (p, key) => p.evaluate((k) => localStorage.getItem(k), key);
 {
   const p = await newPage();
   await p.evaluate(() => {
-    localStorage.setItem('hamseda.channelNotify', 'all');
-    localStorage.setItem('hamseda.notifyJoin', 'on');
-    localStorage.setItem('hamseda.chatLog', 'on');
-    localStorage.setItem('hamseda.logMaxMb', '50');
+    localStorage.setItem('ava.channelNotify', 'all');
+    localStorage.setItem('ava.notifyJoin', 'on');
+    localStorage.setItem('ava.chatLog', 'on');
+    localStorage.setItem('ava.logMaxMb', '50');
   });
   await p.reload();
   await p.waitForTimeout(800);
@@ -113,7 +113,7 @@ const stored = (p, key) => p.evaluate((k) => localStorage.getItem(k), key);
   await p.locator('.st-body button:has-text("بازنشانی تنظیمات"), .st-body button:has-text("Reset settings")').first().click();
   await p.locator('.st-body button:has-text("دوباره بزنید")').first().click();
   await p.waitForTimeout(1200);
-  const left = await p.evaluate(() => ['hamseda.channelNotify', 'hamseda.notifyJoin', 'hamseda.chatLog', 'hamseda.logMaxMb'].map((k) => localStorage.getItem(k)));
+  const left = await p.evaluate(() => ['ava.channelNotify', 'ava.notifyJoin', 'ava.chatLog', 'ava.logMaxMb'].map((k) => localStorage.getItem(k)));
   check('reset removes log and notify keys', left.every((v) => v === null), JSON.stringify(left));
   await p.close();
 }

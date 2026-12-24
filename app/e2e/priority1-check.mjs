@@ -42,16 +42,16 @@ const keysRow = (p, i) => p.locator('.shortcuts li').nth(i);
   const gain = p.locator('.st-body input[type="range"]').last();
   await gain.fill('150');
   await p.waitForTimeout(200);
-  check('mic gain stored', (await stored(p, 'hamseda.micGain')) === '150', `stored=${await stored(p, 'hamseda.micGain')}`);
+  check('mic gain stored', (await stored(p, 'ava.micGain')) === '150', `stored=${await stored(p, 'ava.micGain')}`);
 
   const thr = p.locator('.st-body input[type="range"]').first();
   await thr.fill('-30');
   await p.waitForTimeout(200);
-  check('voice threshold stored', (await stored(p, 'hamseda.voiceThreshold')) === '-30');
+  check('voice threshold stored', (await stored(p, 'ava.voiceThreshold')) === '-30');
 
   await p.locator('.st-body input[type="checkbox"]').last().click();
   await p.waitForTimeout(200);
-  check('noise suppression on', (await stored(p, 'hamseda.noiseSuppression')) === 'on');
+  check('noise suppression on', (await stored(p, 'ava.noiseSuppression')) === 'on');
 
   await p.reload();
   await p.waitForTimeout(1000);
@@ -73,7 +73,7 @@ const keysRow = (p, i) => p.locator('.shortcuts li').nth(i);
   await keysRow(p, 0).locator('button').click();
   await p.keyboard.press('Control+Shift+KeyX');
   await p.waitForTimeout(200);
-  const m1 = JSON.parse((await stored(p, 'hamseda.keys')) ?? '{}');
+  const m1 = JSON.parse((await stored(p, 'ava.keys')) ?? '{}');
   check('mute changed to Ctrl+Shift+X', m1.mute?.code === 'KeyX' && m1.mute?.ctrl === true && m1.mute?.shift === true, JSON.stringify(m1.mute));
   check('label updated', (await keysRow(p, 0).locator('kbd').innerText()) === 'Ctrl+Shift+X');
 
@@ -103,13 +103,13 @@ const keysRow = (p, i) => p.locator('.shortcuts li').nth(i);
   check('ptt with modifier refused', (await keysRow(p, 2).locator('kbd').innerText()) === 'V');
   await p.keyboard.press('KeyG');
   await p.waitForTimeout(200);
-  const m2 = JSON.parse((await stored(p, 'hamseda.keys')) ?? '{}');
+  const m2 = JSON.parse((await stored(p, 'ava.keys')) ?? '{}');
   check('ptt changed to G', m2.ptt?.code === 'KeyG' && m2.ptt?.ctrl === false);
 
   // Reset restores the defaults.
   await p.locator('.st-body button:has-text("بازنشانی میانبرها"), .st-body button:has-text("Reset shortcuts")').click();
   await p.waitForTimeout(200);
-  const m3 = JSON.parse((await stored(p, 'hamseda.keys')) ?? '{}');
+  const m3 = JSON.parse((await stored(p, 'ava.keys')) ?? '{}');
   check('reset restores defaults', m3.mute?.code === 'KeyM' && m3.deafen?.code === 'KeyD' && m3.ptt?.code === 'KeyV');
   await p.close();
 }

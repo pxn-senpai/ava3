@@ -11,8 +11,8 @@ const BRIDGE_URL = import.meta.env.VITE_BRIDGE_URL ?? 'ws://127.0.0.1:8787';
 export const IS_DESKTOP = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 /** Static demo build (GitHub Pages): no bridge, the demo servers run inside the page. */
 export const STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === '1';
-const DESKTOP_EVENT = 'hamseda://event';
-const STORAGE_KEY = 'hamseda.servers';
+const DESKTOP_EVENT = 'ava://event';
+const STORAGE_KEY = 'ava.servers';
 
 type Servers = Record<string, ServerState>;
 
@@ -268,8 +268,8 @@ function loadBookmarks(): Servers {
 }
 
 /** Old versions saved conversations by client id, which changes on every connection. Those cannot be trusted. */
-const legacyPmKey = (id: string) => `hamseda.pm.${id}`;
-const pmKey = (id: string) => `hamseda.pm.v2.${id}`;
+const legacyPmKey = (id: string) => `ava.pm.${id}`;
+const pmKey = (id: string) => `ava.pm.v2.${id}`;
 
 /** Private messages are kept on this computer, the last 200 per person, by the person's stable key. */
 function loadPrivate(id: string): Record<string, ChatMessage[]> {
@@ -608,7 +608,7 @@ export function toCoreAction(msg: Record<string, unknown>): Record<string, unkno
     case 'usePrivilegeKey':
       return { type: 'usePrivilegeKey', token: msg.token };
     case 'listFiles':
-      return { type: 'listFiles' };
+      return { type: 'listFiles', path: msg.path };
     case 'whisperToggle':
       return { type: 'whisperToggle', clientId: msg.clientId };
     case 'whisperClear':

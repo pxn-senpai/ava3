@@ -5,8 +5,8 @@ import type { ServerState } from '../types';
 export const OVERLAY_EVENT = 'overlay:state';
 /** The overlay window asks for the list when it starts. */
 export const OVERLAY_READY = 'overlay:ready';
-const STORAGE_KEY = 'hamseda.overlay';
-const CHANGED = 'hamseda-overlay-changed';
+const STORAGE_KEY = 'ava.overlay';
+const CHANGED = 'ava-overlay-changed';
 
 export interface OverlaySettings {
   enabled: boolean;

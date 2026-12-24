@@ -2183,11 +2183,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "hamseda-app"
-version = "0.2.100"
+name = "ava-app"
+version = "0.2.99"
 dependencies = [
  "base64 0.21.7",
- "hamseda-core",
+ "ava-core",
  "rdev",
  "serde",
  "serde_json",
@@ -2201,7 +2201,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "hamseda-core"
+name = "ava-core"
 version = "0.1.0"
 dependencies = [
  "aes-gcm",

@@ -101,20 +101,88 @@ fn check_error(line: &str) -> Result<()> {
 }
 
 /// Commands the admin panel may run. Anything else is refused before it reaches the server.
+/// The list covers the TeamSpeak 6 WebQuery admin surface: server settings, channels,
+/// clients, groups and permissions, bans, tokens/API keys, complaints and instance info.
 pub const ALLOWED: &[&str] = &[
+	// Instance and server information / settings
+	"version",
+	"hostinfo",
+	"instanceinfo",
+	"serverlist",
+	"whoami",
 	"serverinfo",
-	"clientlist",
+	"serveredit",
+	"serverrequestconnectioninfo",
+	"bindinglist",
+	// Channels
 	"channellist",
+	"channelinfo",
+	"channelcreate",
+	"channeledit",
+	"channeldelete",
+	"channelmove",
+	"channelfind",
+	// Clients
+	"clientlist",
+	"clientinfo",
+	"clientdblist",
+	"clientdbinfo",
+	"clientdbfind",
+	"clientkick",
+	"clientmove",
+	"clientpoke",
+	"sendtextmessage",
+	// Server groups and their permissions
 	"servergrouplist",
-	"banlist",
-	"bandel",
-	"bandelall",
+	"servergroupadd",
+	"servergroupdel",
+	"servergroupcopy",
+	"servergrouprename",
 	"servergroupaddclient",
 	"servergroupdelclient",
+	"servergroupclientlist",
+	"servergroupsbyclientid",
 	"servergrouppermlist",
 	"servergroupaddperm",
 	"servergroupdelperm",
-	"version",
+	// Channel groups and their permissions
+	"channelgrouplist",
+	"channelgroupadd",
+	"channelgroupdel",
+	"channelgroupcopy",
+	"channelgrouprename",
+	"channelgrouppermlist",
+	"channelgroupaddperm",
+	"channelgroupdelperm",
+	"channelgroupclientlist",
+	// Channel and channel-client permissions
+	"channelpermlist",
+	"channeladdperm",
+	"channeldelperm",
+	"channelclientpermlist",
+	"channelclientaddperm",
+	"channelclientdelperm",
+	// Bans
+	"banlist",
+	"banadd",
+	"banclient",
+	"bandel",
+	"bandelall",
+	// Tokens, privilege keys and API keys
+	"privilegekeylist",
+	"privilegekeyadd",
+	"privilegekeyuse",
+	"tokenlist",
+	"tokenadd",
+	"tokendelete",
+	"apikeylist",
+	"apikeyadd",
+	"apikeydel",
+	// Complaints
+	"complainlist",
+	"complainadd",
+	"complaindel",
+	"complaindelall",
 ];
 
 /// Commands and argument names are checked before they are put into a query line or URL.

@@ -8,7 +8,7 @@ export interface Profile {
   banner?: string;
 }
 
-const KEY = 'hamseda.profile';
+const KEY = 'ava.profile';
 
 export function loadProfile(): Profile {
   try {
@@ -96,7 +96,7 @@ export function readBanner(file: File): Promise<string> {
   });
 }
 
-const NAME_KEY = 'hamseda.displayName';
+const NAME_KEY = 'ava.displayName';
 
 /** The one name used on every server. Undefined until the user sets it on the profile page. */
 export function loadDisplayName(): string | undefined {

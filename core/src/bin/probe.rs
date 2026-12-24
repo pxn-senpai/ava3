@@ -1,24 +1,24 @@
 //! Command-line probe: connects to a TeamSpeak 3 server and prints the channel tree.
 //!
 //! Usage:
-//!   cargo run --bin hamseda-probe -- <address> <port> <nickname> [password]
+//!   cargo run --bin ava-probe -- <address> <port> <nickname> [password]
 //!
 //! Example:
-//!   cargo run --bin hamseda-probe -- 127.0.0.1 9987 Pxn
+//!   cargo run --bin ava-probe -- 127.0.0.1 9987 Pxn
 //!
 //! Stops with Ctrl+C. Prints each snapshot as JSON on stdout, then a short tree on stderr.
 
 use std::env;
 
-use hamseda_core::protocol::{Event, Snapshot};
-use hamseda_core::session::spawn_session;
+use ava_core::protocol::{Event, Snapshot};
+use ava_core::session::spawn_session;
 use tokio::sync::mpsc;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
 	let args: Vec<String> = env::args().skip(1).collect();
 	if args.len() < 3 {
-		eprintln!("usage: hamseda-probe <address> <port> <nickname> [password]");
+		eprintln!("usage: ava-probe <address> <port> <nickname> [password]");
 		std::process::exit(2);
 	}
 	let address = args[0].clone();
@@ -45,7 +45,7 @@ async fn main() -> anyhow::Result<()> {
 					let bytes = std::fs::read(path).expect("read AVATAR_FILE");
 					let data = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &bytes);
 					eprintln!("[probe] sending avatar, {} bytes", bytes.len());
-					let _ = session.actions.send(hamseda_core::protocol::Action::SetAvatar { data });
+					let _ = session.actions.send(ava_core::protocol::Action::SetAvatar { data });
 				}
 			}
 			Event::Avatar { client_id, data_url, .. } => {

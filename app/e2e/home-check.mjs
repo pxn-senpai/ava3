@@ -22,8 +22,8 @@ p.on('pageerror', (e) => check('no page errors', false, e.message));
 await p.goto(BASE);
 await p.evaluate(([s, pic]) => {
 	localStorage.clear();
-	localStorage.setItem('hamseda.servers', JSON.stringify(s));
-	localStorage.setItem('hamseda.profile', JSON.stringify({ bio: '', picture: pic }));
+	localStorage.setItem('ava.servers', JSON.stringify(s));
+	localStorage.setItem('ava.profile', JSON.stringify({ bio: '', picture: pic }));
 }, [SERVERS, PIC]);
 await p.reload();
 await p.waitForSelector('.srv-card');

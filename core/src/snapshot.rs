@@ -1,4 +1,4 @@
-//! Converts tsclientlib's book into Hamseda's wire types.
+//! Converts tsclientlib's book into Ava's wire types.
 //!
 //! This part is pure (no network), so it can be unit-tested without a server.
 
@@ -11,7 +11,7 @@ use tsproto_types::ClientType;
 use crate::protocol::{Channel, Client, Group, ServerInfo, Snapshot};
 
 /// TeamSpeak uses channels named "[cspacer]Title" as visual separators.
-/// Hamseda shows them as category headers, so the UI can tell them apart.
+/// Ava shows them as category headers, so the UI can tell them apart.
 pub fn is_spacer(name: &str) -> bool {
 	let lower = name.to_ascii_lowercase();
 	lower.starts_with("[cspacer") || lower.starts_with("[rspacer") || lower.starts_with("[*spacer")

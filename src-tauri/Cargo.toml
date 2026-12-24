@@ -1,7 +1,7 @@
 [package]
-name = "hamseda-app"
-version = "0.2.100"
-description = "Hamseda desktop app (Tauri shell around the Rust core)"
+name = "ava-app"
+version = "0.3.0"
+description = "Ava desktop app (Tauri shell around the Rust core)"
 edition = "2021"
 license = "UNLICENSED"
 
@@ -18,7 +18,7 @@ serde_json = "1"
 base64 = "0.21"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["sync", "rt-multi-thread"] }
-hamseda-core = { path = "../core" }
+ava-core = { path = "../core" }
 
 # Windows: the talk key is watched, not registered, so it keeps typing and keeps
 # working in games and other programs.
