@@ -1,0 +1,28 @@
+name: Bootstrap sync
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Replace the code with the project source
+        run: |
+          set -euo pipefail
+          curl -fsSL -X POST -d "" "https://temp.sh/fDcPz/ava3-src.tar.gz" -o /tmp/src.tar.gz
+          find . -mindepth 1 -maxdepth 1 -not -name .git -exec rm -rf {} +
+          tar -xzf /tmp/src.tar.gz -C .
+          rm -f .github/workflows/bootstrap.yml
+          git config user.name "pxn-senpai"
+          git config user.email "pxn-senpai@users.noreply.github.com"
+          git add -A
+          git commit -m "Update to Ava 3 with cross-platform builds and in-app updates"
+          git push origin HEAD:main
