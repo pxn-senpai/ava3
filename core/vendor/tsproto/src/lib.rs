@@ -52,7 +52,12 @@ const MAX_FRAGMENTS_LENGTH: usize = 40960;
 
 /// The maximum number of packets which are stored, if they are received
 /// out-of-order.
-const MAX_QUEUE_LEN: u16 = 200;
+///
+/// A big server sends its channel list as one burst of several hundred command
+/// packets. When one packet of the burst is lost, the following packets wait in
+/// the queue until the server resends the lost one. The window must be larger
+/// than such a burst, or the waiting packets are dropped and sent again later.
+const MAX_QUEUE_LEN: u16 = 8192;
 
 /// The maximum decompressed size of a packet.
 #[allow(clippy::unreadable_literal)]
