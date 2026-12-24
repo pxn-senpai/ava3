@@ -427,49 +427,66 @@ impl Resender {
 			return;
 		}
 
-		// Remove from ordered queue
+		// An ack confirms all packets up to the acknowledged id, because the
+		// other side only acks packets it received in order. Remove every
+		// queued packet up to the acknowledged id, not only the packet with
+		// the acknowledged id. Otherwise the packets before it stay in the
+		// queue and are resent until the connection times out when the other
+		// side skips acks (e.g. it acks packet 9 and sends no extra ack for
+		// packet 8).
 		let queue = &mut con.resender.full_send_queue[Self::packet_type_to_index(p_type)];
-		let mut queue_iter = queue.iter();
-		if let Some((first, _)) = queue_iter.next() {
-			let id = if first.packet_id == p_id {
-				let p_id = if let Some((_, rec2)) = queue_iter.next() {
-					// Ack all until the next packet
-					rec2.id.id.part
-				} else if p_type == PacketType::Init {
-					// Ack the current packet
-					PartialPacketId { generation_id: 0, packet_id: p_id + 1 }
-				} else {
-					// Ack all until the next packet to send
-					con.codec.outgoing_p_ids[p_type.to_usize().unwrap()]
-				};
+		let first = match queue.keys().next() {
+			Some(first) => *first,
+			None => return,
+		};
 
-				let id = PacketId { packet_type: p_type, part: p_id - 1 };
-				con.stream_items.push_back(StreamItem::AckPacket(id));
-
-				*first
+		// Distance of the acknowledged id from the oldest unacked packet.
+		// Values in the upper half are duplicate acks for packets that were
+		// already acknowledged.
+		let forward = p_id.wrapping_sub(first.packet_id);
+		if forward >= u16::MAX / 2 + 1 {
+			return;
+		}
+		let (acked_id, next_gen) = first.packet_id.overflowing_add(forward);
+		let acked = PartialPacketId {
+			generation_id: if next_gen {
+				first.generation_id.wrapping_add(1)
 			} else {
-				PartialPacketId {
-					generation_id: if p_id < first.packet_id {
-						first.generation_id.wrapping_add(1)
-					} else {
-						first.generation_id
-					},
-					packet_id: p_id,
-				}
-			};
+				first.generation_id
+			},
+			packet_id: acked_id,
+		};
 
-			if let Some(rec) = queue.remove(&id) {
-				// Update srtt if the packet was not resent
-				if rec.id.tries == 1 {
-					let now = Instant::now();
-					con.resender.update_srtt(now - rec.sent);
-				}
+		// Collect the packets that are confirmed by this ack. There is at least
+		// the oldest unacked packet.
+		let mut confirmed = Vec::new();
+		for (id, rec) in queue.iter() {
+			if *id > acked {
+				break;
+			}
+			confirmed.push((*id, rec.id.tries, rec.sent));
+		}
+		if confirmed.is_empty() {
+			return;
+		}
 
-				// Notify the waker that we can send another packet from the
-				// send queue.
-				cx.waker().wake_by_ref();
+		let now = Instant::now();
+		let mut updated_srtt = false;
+		for (id, tries, sent) in confirmed {
+			queue.remove(&id);
+			// Update srtt if the packet was not resent
+			if tries == 1 && !updated_srtt {
+				con.resender.update_srtt(now - sent);
+				updated_srtt = true;
 			}
 		}
+
+		// Report the highest confirmed packet id.
+		let id = PacketId { packet_type: p_type, part: acked };
+		con.stream_items.push_back(StreamItem::AckPacket(id));
+
+		// Notify the waker that we can send another packet from the send queue.
+		cx.waker().wake_by_ref();
 	}
 
 	pub fn ack_ping(con: &mut Connection, p_id: u16) {

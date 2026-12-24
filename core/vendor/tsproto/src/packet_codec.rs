@@ -53,7 +53,7 @@ impl PacketCodec {
 		let p_type = packet.header().packet_type();
 		let type_i = p_type.to_usize().unwrap();
 		let id = packet.header().packet_id();
-		let (in_recv_win, gen_id, cur_next, limit) = con.in_receive_window(p_type, id);
+		let (in_recv_win, gen_id, cur_next, _limit) = con.in_receive_window(p_type, id);
 
 		con.resender.handle_loss_incoming(&packet, in_recv_win, cur_next);
 
@@ -241,17 +241,17 @@ impl PacketCodec {
 				}
 			}
 		} else {
-			// Send an ack for the case when it was lost
-			if p_type == PacketType::Command || p_type == PacketType::CommandLow {
+			// Old duplicate packet. It was already received, so send the ack
+			// for the highest packet received in order again in case the
+			// previous ack was lost, and drop the packet without a log error.
+			// Old duplicates are normal on a lossy connection.
+			if (p_type == PacketType::Command || p_type == PacketType::CommandLow)
+				&& cur_next != 0
+			{
 				ack = true;
+				ack_id = Some(cur_next.wrapping_sub(1));
 				con.resender.handle_loss_resend_ack();
 			}
-			con.stream_items.push_back(StreamItem::Error(Error::NotInReceiveWindow {
-				id,
-				next: cur_next,
-				limit,
-				p_type,
-			}));
 		}
 
 		// Send ack
@@ -363,7 +363,9 @@ impl PacketCodec {
 				r_queue.push(packet_data);
 				Ok(vec![])
 			} else {
-				Err(Error::MaxLengthExceeded("command queue"))
+				// The packet is far away from the expected id. Drop it instead
+				// of failing the whole connection.
+				Ok(vec![])
 			}
 		}
 	}

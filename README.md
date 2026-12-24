@@ -89,7 +89,7 @@
 
 - **اتصال واقعی:** در GitHub Actions به یک سرور TeamSpeak 3.13.7 وصل می‌شود و درخت کانال‌ها را می‌گیرد (`e2e-teamspeak.yml`).
 - **تست‌های هسته:** پروتکل، درخت، صدا، Opus، نجوا و ServerQuery (`cargo test` در `core`).
-- **ساخت:** نصب‌کننده‌ی ویندوز (`windows-build.yml`) و AppImage لینوکس (`release-linux.yml`).
+- **ساخت:** نصب‌کننده‌ی ویندوز (`windows-build.yml`) و AppImage لینوکس (`release.yml`).
 - **رابط مرورگر:** میوت، دفن، تنظیمات، فرم اتصال، منوها، دیالوگ‌های مدیریت و ارسال پیام بدون خطا.
 
 ---
