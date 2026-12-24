@@ -23,7 +23,7 @@ source=(
   "ava.desktop"
 )
 sha256sums=(
-  '536b0f1c934b6bb690e2273c21e0417972a6b3fc867256659d9bff0523b28c94'
+  '1a122fce7a91ed569d8d394bc498c86e8b1441a2d77d8170060463ce4cdc9aaa'
   'SKIP'
   'SKIP'
 )
