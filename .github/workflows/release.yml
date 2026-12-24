@@ -1,6 +1,8 @@
-# Release: builds the app for Windows, Linux and macOS, signs the update files and
+# Release: builds the app for Windows and Linux, signs the update files and
 # publishes everything (plus latest.json) to one GitHub release. Installed copies of
 # Ava 3 read latest.json to find the newest version and install it from the app.
+#
+# The macOS build is left out for now: the Intel macOS runner cannot build Opus.
 #
 # Trigger: push a tag like v0.3.0, or start this workflow by hand with the tag name.
 # The tag must match "version" in src-tauri/tauri.conf.json.
@@ -76,12 +78,6 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             bundles: nsis
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            bundles: dmg,app
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            bundles: dmg,app
     runs-on: ${{ matrix.os }}
     steps:
       - name: Get the code
@@ -119,13 +115,7 @@ jobs:
             --config '{"bundle":{"createUpdaterArtifacts":true}}' > build.log 2>&1
           code=$?
           tail -80 build.log
-          if [ "$code" != "0" ]; then
-            if [ "${{ matrix.os }}" = "macos-latest" ]; then
-              cp build.log "build-${{ matrix.target }}.log"
-              gh release upload "${{ needs.prepare.outputs.tag }}" "build-${{ matrix.target }}.log" --repo "$GITHUB_REPOSITORY" --clobber || true
-            fi
-            exit "$code"
-          fi
+          exit "$code"
 
       - name: Collect the files for the release
         shell: bash
@@ -138,12 +128,6 @@ jobs:
           cp "$B"/deb/*.deb dist-release/ 2>/dev/null || true
           cp "$B"/rpm/*.rpm dist-release/ 2>/dev/null || true
           cp "$B"/nsis/*-setup.exe "$B"/nsis/*-setup.exe.sig dist-release/ 2>/dev/null || true
-          cp "$B"/dmg/*.dmg dist-release/ 2>/dev/null || true
-          if [ -f "$B/macos/ava.app.tar.gz" ]; then
-            if [ "$T" = "aarch64-apple-darwin" ]; then SUF=aarch64; else SUF=x64; fi
-            cp "$B/macos/ava.app.tar.gz" "dist-release/ava_${V}_${SUF}.app.tar.gz"
-            cp "$B/macos/ava.app.tar.gz.sig" "dist-release/ava_${V}_${SUF}.app.tar.gz.sig"
-          fi
           ls -l dist-release
 
       - name: Attach the files to the release
@@ -184,11 +168,9 @@ jobs:
             let key = null;
             if (/x64-setup\.exe$/.test(asset)) key = 'windows-x86_64';
             else if (/\.AppImage$/.test(asset)) key = 'linux-x86_64';
-            else if (/_aarch64\.app\.tar\.gz$/.test(asset)) key = 'darwin-aarch64';
-            else if (/_x64\.app\.tar\.gz$/.test(asset)) key = 'darwin-x86_64';
             if (key) platforms[key] = { signature, url: base + asset };
           }
-          const need = ['windows-x86_64', 'linux-x86_64', 'darwin-aarch64', 'darwin-x86_64'];
+          const need = ['windows-x86_64', 'linux-x86_64'];
           const missing = need.filter((k) => !platforms[k]);
           if (missing.length) {
             console.error('Missing update files: ' + missing.join(', '));
