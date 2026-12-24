@@ -112,9 +112,20 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set +e
           npx tauri build --target "${{ matrix.target }}" --bundles "${{ matrix.bundles }}" \
-            --config '{"bundle":{"createUpdaterArtifacts":true}}'
+            --config '{"bundle":{"createUpdaterArtifacts":true}}' > build.log 2>&1
+          code=$?
+          tail -80 build.log
+          if [ "$code" != "0" ]; then
+            if [ "${{ matrix.os }}" = "macos-latest" ]; then
+              cp build.log "build-${{ matrix.target }}.log"
+              gh release upload "${{ needs.prepare.outputs.tag }}" "build-${{ matrix.target }}.log" --repo "$GITHUB_REPOSITORY" --clobber || true
+            fi
+            exit "$code"
+          fi
 
       - name: Collect the files for the release
         shell: bash
