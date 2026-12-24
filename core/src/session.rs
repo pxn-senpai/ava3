@@ -379,11 +379,11 @@ async fn run(
 						.map(|c| c.channel.0)
 						.unwrap_or(0);
 					for part in text.iter() {
-						// A server-wide message has no channel of its own. It is shown in the chat of the
-						// channel we are in, with a label, so it is not lost.
+						// A server-wide message has no channel of its own. It is stored under channel 0
+						// and shown in the chat of every channel, with a label.
 						let to_server = matches!(part.target, TextMessageTargetMode::Server);
 						let channel_id = match part.target {
-							TextMessageTargetMode::Channel | TextMessageTargetMode::Server => own_channel,
+							TextMessageTargetMode::Channel => own_channel,
 							_ => 0,
 						};
 						// A private message is shown in the conversation with its sender. Our own

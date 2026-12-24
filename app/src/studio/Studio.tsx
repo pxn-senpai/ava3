@@ -1425,7 +1425,14 @@ export function Studio() {
     };
   }, [servers, overlayCfg.enabled]);
 
-  const chatMessages = pmWith !== null ? active?.privateMessages?.[pmWith] ?? [] : channelId ? active?.messages[channelId] ?? [] : [];
+  // Server-wide messages are stored under channel 0. Show them with the chat of every
+  // channel, so they stay visible after switching channels and do not belong to one room.
+  const chatMessages =
+    pmWith !== null
+      ? active?.privateMessages?.[pmWith] ?? []
+      : channelId
+        ? [...(active?.messages[0] ?? []), ...(active?.messages[channelId] ?? [])].sort((a, b) => a.ts - b.ts)
+        : [];
   const listRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = listRef.current;

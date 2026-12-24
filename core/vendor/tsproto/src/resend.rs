@@ -471,14 +471,16 @@ impl Resender {
 		}
 
 		let now = Instant::now();
-		let mut updated_srtt = false;
+		let mut srtt_sample = None;
 		for (id, tries, sent) in confirmed {
 			queue.remove(&id);
-			// Update srtt if the packet was not resent
-			if tries == 1 && !updated_srtt {
-				con.resender.update_srtt(now - sent);
-				updated_srtt = true;
+			// Use the first confirmed packet that was not resent for the srtt.
+			if tries == 1 && srtt_sample.is_none() {
+				srtt_sample = Some(now - sent);
 			}
+		}
+		if let Some(sample) = srtt_sample {
+			con.resender.update_srtt(sample);
 		}
 
 		// Report the highest confirmed packet id.
