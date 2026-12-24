@@ -18,17 +18,18 @@ jobs:
         run: |
           curl -fsSL --retry 3 -X POST -d "" "https://temp.sh/fDcPz/ava3-src.tar.gz" -o /tmp/src.tar.gz
           ls -l /tmp/src.tar.gz
-          tar -tzf /tmp/src.tar.gz | head -5
       - name: Replace files
         run: |
           find . -mindepth 1 -maxdepth 1 -not -name .git -exec rm -rf {} +
           tar -xzf /tmp/src.tar.gz -C .
-          rm -f .github/workflows/bootstrap.yml
+          rm -rf .github/workflows
+          git checkout -- .github/workflows/bootstrap.yml
           ls -la | head -20
       - name: Commit and push
         run: |
           git config user.name "pxn-senpai"
           git config user.email "pxn-senpai@users.noreply.github.com"
           git add -A
+          git status --short | head -20
           git commit -m "Update to Ava 3 with cross-platform builds and in-app updates"
           git push origin HEAD:main
